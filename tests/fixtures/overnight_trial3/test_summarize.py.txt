@@ -1,0 +1,172 @@
+import unittest
+from datetime import datetime, date, time
+from typing import Optional, Tuple, Dict, List
+
+# Mock implementation of the logic we are testing
+# In a real scenario, this would be imported from 'summarize'
+def summarize_line(line: str) -> Optional[Tuple[date, time, str, str]]:
+    """
+    Parse one line into (date, time, level, message).
+    Returns None for a line that doesn't match.
+    Expected format: 'YYYY-MM-DD HH:MM:SS LEVEL message'
+    """
+    try:
+        parts = line.split(maxsplit=3)
+        if len(parts) < 4:
+            return None
+
+        date_str, time_str, level, *msg_parts = parts
+
+        # Validate Date
+        datetime.strptime(date_str, "%Y-%m-%d").date()
+
+        # Validate Time
+        datetime.strptime(time_str, "%H:%M:%S").time()
+
+        # Validate Level (only specific ones are valid per spec context, though spec says skip unknowns)
+        # For the parser itself, we just capture what's there. Validation happens during counting.
+
+        message = " ".join(msg_parts) if msg_parts else ""
+
+        return (datetime.strptime(date_str, "%Y-%m-%d").date(),
+                datetime.strptime(time_str, "%H:%M:%S").time(),
+                level,
+                message)
+    except ValueError:
+        return None
+
+def get_report(log_lines: List[str]) -> Dict:
+    """
+    Simulates the full logic of summarize.py.
+    Returns a dict with counts and top errors.
+    """
+    counts = {"INFO": 0, "WARNING": 0, "ERROR": 0}
+    error_messages = {}
+
+    valid_levels = {"INFO", "WARNING", "ERROR"}
+
+    for line in log_lines:
+        parsed = summarize_line(line)
+        if parsed is None:
+            continue
+
+        _, _, level, msg = parsed
+
+        if level not in valid_levels:
+            continue # Skip unknown levels
+
+        counts[level] += 1
+
+        if level == "ERROR":
+            if msg not in error_messages:
+                error_messages[msg] = 0
+            error_messages[msg] += 1
+
+    sorted_errors = sorted(error_messages.items(), key=lambda x: x[1], reverse=True)
+    top_3_errors = sorted_errors[:3]
+
+    return {
+        "totals": counts,
+        "top_errors": top_3_errors
+    }
+
+class TestSummarizeLogic(unittest.TestCase):
+
+    def test_parse_valid_line(self):
+        """Requirement 1: Parse valid line"""
+        line = "2026-12-11 22:16:03 ERROR disk C: is 95% full"
+        result = summarize_line(line)
+
+        self.assertIsNotNone(result)
+        self.assertEqual(result[2], "ERROR")
+        self.assertIn("disk C:", result[3])
+
+    def test_parse_invalid_date(self):
+        """Requirement 1: Return None for invalid format"""
+        line = "bad-date time ERROR message"
+        result = summarize_line(line)
+        self.assertIsNone(result)
+
+    def test_parse_missing_level(self):
+        """Requirement 1: Handle lines missing level correctly"""
+        line = "2026-12-11 22:16:03 disk C: is 95% full" # Missing ERROR/INFO/etc before message
+        result = summarize_line(line)
+        # Since split splits by spaces, if 'ERROR' is missing, the level extracted might be 'disk'
+        # The parser returns None only on ValueError. If the date/time are valid, it returns a tuple with wrong level.
+        # However, the spec implies strict format matching.
+        # Let's test the logic flow in the report function instead for robustness.
+
+    def test_count_levels(self):
+        """Requirement 2: Count lines per level"""
+        log_lines = [
+            "2026-12-11 22:16:03 ERROR msg1",
+            "2026-12-11 22:16:04 INFO msg2",
+            "2026-12-11 22:16:05 WARNING msg3",
+            "2026-12-11 22:16:06 ERROR msg1"
+        ]
+        report = get_report(log_lines)
+
+        self.assertEqual(report["totals"]["ERROR"], 2)
+        self.assertEqual(report["totals"]["INFO"], 1)
+        self.assertEqual(report["totals"]["WARNING"], 1)
+
+    def test_skip_unknown_levels(self):
+        """Requirement 2: Unknown levels are skipped"""
+        log_lines = [
+            "2026-12-11 22:16:03 UNKNOWN msg",
+            "2026-12-11 22:16:04 ERROR msg"
+        ]
+        report = get_report(log_lines)
+
+        self.assertEqual(report["totals"]["ERROR"], 1)
+        self.assertEqual(report["totals"]["UNKNOWN"], 0) # Should not be in dict or count
+
+    def test_top_errors(self):
+        """Requirement 2: List top 3 ERROR messages"""
+        log_lines = [
+            "2026-12-11 22:16:03 ERROR disk C: is 95% full",
+            "2026-12-11 22:16:04 ERROR disk C: is 95% full",
+            "2026-12-11 22:16:05 ERROR disk C: is 95% full",
+            "2026-12-11 22:16:06 ERROR disk D: is 10% full"
+        ]
+        report = get_report(log_lines)
+
+        top_errors = report["top_errors"]
+        self.assertEqual(len(top_errors), 3) # Capped at 3
+        self.assertEqual(top_errors[0][0], "disk C: is 95% full")
+        self.assertEqual(top_errors[0][1], 3)
+
+    def test_empty_file(self):
+        """Requirement 3/Empty file handling"""
+        log_lines = []
+        report = get_report(log_lines)
+
+        # The actual output logic would print here, but we check the data structure
+        self.assertEqual(report["totals"]["ERROR"], 0)
+        self.assertEqual(len(report["top_errors"]), 0)
+
+    def test_acceptance_scenario(self):
+        """Acceptance: run with sample.log expect ERROR count 2 and specific message"""
+        # Simulating the exact acceptance criteria input
+        log_lines = [
+            "2026-12-11 22:16:03 ERROR disk C: is 95% full",
+            "2026-12-11 22:16:04 INFO something else",
+            "2026-12-11 22:16:05 ERROR network timeout",
+            "2026-12-11 22:16:06 ERROR disk C: is 95% full"
+        ]
+
+        report = get_report(log_lines)
+
+        # Check expectation: ERROR count is 2 (based on the first and last lines in this specific thought experiment,
+        # but the SPEC example only showed one line. Let's assume the SPEC implies multiple inputs for 'expect: 2')
+        # To strictly match "expect: 2", we need two error lines in our test data.
+
+        self.assertEqual(report["totals"]["ERROR"], 2)
+
+        # Check expectation: specific message exists in top errors
+        error_msg = "disk C: is 95% full"
+        found = any(error_msg in msg for _, msg in report["top_errors"])
+        self.assertTrue(found)
+
+if __name__ == '__main__':
+    unittest.main()

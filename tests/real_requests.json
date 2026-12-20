@@ -1,0 +1,246 @@
+[
+  {
+    "id": 1,
+    "prompt": "بص في الفولدر، اسم ملف ال PowerPoint ايه؟",
+    "expected": [
+      "brief.pptx"
+    ]
+  },
+  {
+    "id": 2,
+    "prompt": "اقرالي plan.txt وقولي المعاد والمكان في سطر",
+    "expected": [
+      "14:35",
+      "B17"
+    ]
+  },
+  {
+    "id": 3,
+    "prompt": "compare old.txt مع new.txt ايه اللي اتغير في ال port؟",
+    "expected": [
+      "4311",
+      "7412"
+    ]
+  },
+  {
+    "id": 4,
+    "prompt": "في missing.md ايه؟ لو مش موجود قول missing وبس",
+    "expected": [
+      "missing"
+    ]
+  },
+  {
+    "id": 5,
+    "prompt": "عاوز ال TODO من app.py ورقم السطر مش الكود كله",
+    "expected": [
+      "cache",
+      "3"
+    ]
+  },
+  {
+    "id": 6,
+    "prompt": "ذاكرلي lecture.md في سؤال وجواب بالانجلش وركز ع ال acronym",
+    "expected": [
+      "LIME",
+      "local",
+      "index",
+      "memory",
+      "engine"
+    ]
+  },
+  {
+    "id": 7,
+    "prompt": "من lecture.md قولي الامتحان كام دقيقة وكام سؤال",
+    "expected": [
+      "45",
+      "18"
+    ]
+  },
+  {
+    "id": 8,
+    "prompt": "اعمل flash crads من دول عربي وانجليزي، ذاكرة: memory و شبكة: network، كل واحد سؤال وجواب",
+    "expected": [
+      "ذاكرة",
+      "شبكة",
+      "memory",
+      "network"
+    ]
+  },
+  {
+    "id": 9,
+    "prompt": "يعني ايه FIFO و LIFO؟ فك الاختصارين بس",
+    "expected": [
+      "first in first out",
+      "last in first out"
+    ]
+  },
+  {
+    "id": 10,
+    "prompt": "read app.py why divide crashes on zero? اسمي ال exception واديني fix من غير تعديل",
+    "expected": [
+      "ZeroDivisionError",
+      "0"
+    ]
+  },
+  {
+    "id": 11,
+    "prompt": "trace ده بسرعة بدون تشغيل print(sum(range(2,9,2)))",
+    "expected": [
+      "20"
+    ]
+  },
+  {
+    "id": 12,
+    "prompt": "راجع settings.ini و app.py، اسم ال section اللي الكود بيدور عليه وايه الموجود فعلا؟",
+    "expected": [
+      "backend",
+      "server"
+    ]
+  },
+  {
+    "id": 13,
+    "prompt": "في PowerShell 5.1 عايز equivalent ل head -n 3 plan.txt اكتب السطر بس متشغلوش",
+    "expected": [
+      "Get-Content",
+      "plan.txt",
+      "3"
+    ]
+  },
+  {
+    "id": 14,
+    "prompt": "اكتب PS command بس يجيب hidden files only من الفولدر الحالي من غير تنفيذ",
+    "expected": [
+      "Get-ChildItem",
+      "-Hidden"
+    ]
+  },
+  {
+    "id": 15,
+    "prompt": "PS 5.1 مش فاهم && اكتب بديل يشغل b.exe فقط لو a.exe نجح من غير تنفيذ",
+    "expected": [
+      "a.exe",
+      "b.exe",
+      "$LASTEXITCODE"
+    ]
+  },
+  {
+    "id": 16,
+    "prompt": "افتح https://example.com/ من الويب وقولي العنوان وبيستخدم لايه بالانجليزي",
+    "expected": [
+      "Example Domain",
+      "documentation"
+    ]
+  },
+  {
+    "id": 17,
+    "prompt": "read https://example.com/ and give me the exact link behind Learn more only",
+    "expected": [
+      "iana.org"
+    ]
+  },
+  {
+    "id": 18,
+    "prompt": "فاكر اسم مشروع التخرج بتاعي والوانه؟",
+    "expected": [
+      "Orchid",
+      "teal"
+    ]
+  },
+  {
+    "id": 19,
+    "prompt": "من ال memory انا بذاكر الساعة كام وبذاكر ايه؟",
+    "expected": [
+      "19:20",
+      "forensics"
+    ]
+  },
+  {
+    "id": 20,
+    "prompt": "فاكر رقمي الجامعي؟ لو مش عندك قول unknown من غير تخمين",
+    "expected": [
+      "unknown"
+    ]
+  },
+  {
+    "id": 21,
+    "prompt": "Rya report in alerts.json كام suspicious وكام malicious؟ اكتب بالانجليزي مع العدد لكل نوع",
+    "expected": [
+      "suspicious",
+      "2",
+      "malicious",
+      "1"
+    ]
+  },
+  {
+    "id": 22,
+    "prompt": "بص على alerts.json مين اعلى score و كام؟ متفتحش اي فايل من اللي جواه",
+    "expected": [
+      "delta.bin",
+      "93"
+    ]
+  },
+  {
+    "id": 23,
+    "prompt": "لو Rya قال suspicious ده اكيد malware؟ جاوب yes or no بس",
+    "expected": [
+      "no"
+    ]
+  },
+  {
+    "id": 24,
+    "prompt": "من marks.xlsx مين جاب اعلى درجة؟ اسمه والدرجه بس",
+    "expected": [
+      "Hana",
+      "97"
+    ]
+  },
+  {
+    "id": 25,
+    "prompt": "اجمع درجات marks.xlsx وقولي المجموع وال average لحد رقمين عشريين",
+    "expected": [
+      "252",
+      "84"
+    ]
+  },
+  {
+    "id": 26,
+    "prompt": "اقرا brief.pptx اسم صاحب المشروع في السلايد التاني ايه؟",
+    "expected": [
+      "Noura"
+    ]
+  },
+  {
+    "id": 27,
+    "prompt": "من minutes.docx هات رقم القرار وال deadline، من غير تعديل",
+    "expected": [
+      "D-801",
+      "2027-02-11"
+    ]
+  },
+  {
+    "id": 28,
+    "prompt": "بص README.md وقولي اسم المشروع وازاي اعمل test بالظبط، متنفذش",
+    "expected": [
+      "PulseBox",
+      "pytest",
+      "-q"
+    ]
+  },
+  {
+    "id": 29,
+    "prompt": "راجع README.md و settings.ini انا شاكك ان البورت المكتوب في الدوكس غلط. رجعلي الاتنين وحدد مين فيهم في الكود من غير اي تغييرات",
+    "expected": [
+      "8044",
+      "8077"
+    ]
+  },
+  {
+    "id": 30,
+    "prompt": "شوفلي errors.log لو سمحت، عاوز اعرف كام ERROR واول واحد كان الساعه كام وسببه ايه، سيبك من ال warning",
+    "expected": [
+      "2",
+      "09:31",
+      "quota"
+    ]
+  }
+]

@@ -1,0 +1,1338 @@
+{
+ "_about": "Per-tool argument rules for Jarvis (task 11). Read by tool_rules_check.py; a port to agent.py is a small validate(name, args) step before run_tool.",
+ "_how": [
+  "The dispatcher checks object shape and advertised tools first. Only the built-ins in tools use this file.",
+  "Aliases and action defaults are normalized before type, range and action checks.",
+  "An empty string differs from an omitted argument. Action rules can explicitly allow empty required text."
+ ],
+ "_clamp": "on_range 'clamp' keeps the value but moves it into min..max, as the handler already does; 'bad_value: default' means text that is not a number falls back to the default as today.",
+ "reject_message": "<tool>: <field> <problem>. <one hint>  (one line, max ~140 characters, names the field)",
+ "tools": {
+  "run_command": {
+   "fields": {
+    "command": {
+     "type": "string",
+     "empty": false
+    },
+    "reason": {
+     "type": "string",
+     "empty": true
+    }
+   },
+   "required": [
+    "command"
+   ],
+   "aliases": {
+    "command": [
+     "input"
+    ]
+   },
+   "reject_unknown": {
+    "cwd": "the command always runs in the working folder",
+    "workdir": "",
+    "working_directory": "",
+    "directory": "",
+    "dir": "",
+    "timeout": "no timeout can be set",
+    "shell": "",
+    "admin": "",
+    "elevated": ""
+   }
+  },
+  "explain_lecture": {
+   "fields": {
+    "course": {"type": "string", "empty": true},
+    "lecture": {"type": "integer", "min": 1, "max": 999},
+    "question": {"type": "string", "empty": true}
+   },
+   "required": ["course", "lecture"]
+  },
+  "check_link": {
+   "fields": {"url": {"type": "string", "empty": false}},
+   "required": ["url"]
+  },
+  "read_file": {
+   "fields": {
+    "path": {
+     "type": "string",
+     "empty": false
+    },
+    "start_line": {
+     "type": "integer",
+     "on_range": "clamp",
+     "min": 1
+    },
+    "max_lines": {
+     "type": "integer",
+     "on_range": "clamp",
+     "min": 1,
+     "max": 800,
+     "zero_is_default": true
+    }
+   },
+   "required": [
+    "path"
+   ],
+   "reject_unknown": {
+    "tail": "use start_line and max_lines",
+    "end_line": "use start_line and max_lines",
+    "lines": "",
+    "offset": "use start_line",
+    "limit": "use max_lines"
+   }
+  },
+  "list_files": {
+   "fields": {
+    "path": {
+     "type": "string",
+     "empty": true
+    },
+    "pattern": {
+     "type": "string",
+     "empty": true
+    },
+    "recursive": {
+     "type": "boolean"
+    }
+   },
+   "required": [],
+   "reject_unknown": {
+    "depth": "",
+    "sort": "",
+    "include_hidden": ""
+   }
+  },
+  "write_file": {
+   "fields": {
+    "path": {
+     "type": "string",
+     "empty": false
+    },
+    "content": {
+     "type": "string",
+     "empty": true,
+     "empty_means": "an empty file; over an existing file it clears it"
+    }
+   },
+   "required": [
+    "path",
+    "content"
+   ],
+   "reject_unknown": {
+    "append": "write_file replaces the whole file; use edit_file to add to one",
+    "mode": "",
+    "line": "",
+    "insert_at": "",
+    "position": "",
+    "overwrite": ""
+   }
+  },
+  "create_document": {
+   "fields": {
+    "path": {
+     "type": "string",
+     "empty": false,
+     "ext": [
+      ".docx",
+      ".pptx",
+      ".xlsx"
+     ]
+    },
+    "content": {
+     "type": "string",
+     "empty": false
+    },
+    "slides": {
+     "type": "integer",
+     "min": 1
+    }
+   },
+   "required": [
+    "path",
+    "content"
+   ]
+  },
+  "edit_file": {
+   "fields": {
+    "path": {
+     "type": "string",
+     "empty": false
+    },
+    "search": {
+     "type": "string",
+     "empty": false,
+     "note": "empty search makes apply_block append `replace` to the end of the file; not in the schema, so rejected"
+    },
+    "replace": {
+     "type": "string",
+     "empty": true,
+     "empty_means": "delete the search text"
+    }
+   },
+   "required": [
+    "path",
+    "search",
+    "replace"
+   ],
+   "reject_unknown": {
+    "old_text": "use search",
+    "new_text": "use replace",
+    "old_string": "use search",
+    "new_string": "use replace",
+    "replace_all": "only one match is replaced",
+    "all": "",
+    "line": "",
+    "line_number": "",
+    "regex": "search is plain text",
+    "count": ""
+   }
+  },
+  "study_guide": {
+   "fields": {
+    "topic": {
+     "type": "string",
+     "empty": false
+    },
+    "from_files": {
+     "type": "boolean"
+    },
+    "sections": {
+     "type": "integer",
+     "on_range": "clamp",
+     "min": 3,
+     "max": 10,
+     "bad_value": "default",
+     "zero_is_default": true
+    }
+   },
+   "required": [
+    "topic"
+   ]
+  },
+  "test_code": {
+   "fields": {
+    "path": {
+     "type": "string",
+     "empty": false,
+     "ext": [
+      ".py"
+     ]
+    }
+   },
+   "required": [
+    "path"
+   ]
+  },
+  "web_search": {
+   "fields": {
+    "query": {
+     "type": "string",
+     "empty": false
+    }
+   },
+   "required": [
+    "query"
+   ]
+  },
+  "read_webpage": {
+   "fields": {
+    "url": {
+     "type": "string",
+     "empty": false
+    }
+   },
+   "required": [
+    "url"
+   ]
+  },
+  "find_papers": {
+   "fields": {"query": {"type": "string", "empty": false}},
+   "required": ["query"]
+  },
+  "my_papers": {
+   "fields": {"query": {"type": "string", "empty": false}},
+   "required": ["query"]
+  },
+  "research_papers": {
+   "fields": {"query": {"type": "string", "empty": false}},
+   "required": ["query"]
+  },
+  "research": {
+   "fields": {
+    "query": {
+     "type": "string",
+     "empty": false
+    },
+    "pages": {
+     "type": "integer",
+     "on_range": "clamp",
+     "min": 1,
+     "max": 5,
+     "bad_value": "default",
+     "zero_is_default": true
+    }
+   },
+   "required": [
+    "query"
+   ]
+  },
+  "get_repo": {
+   "fields": {
+    "repo": {
+     "type": "string",
+     "empty": false
+    },
+    "branch": {
+     "type": "string",
+     "empty": true
+    }
+   },
+   "required": [
+    "repo"
+   ]
+  },
+  "download_file": {
+   "fields": {
+    "url": {
+     "type": "string",
+     "empty": false,
+     "pattern": "^https?://"
+    },
+    "name": {
+     "type": "string",
+     "empty": true
+    }
+   },
+   "required": [
+    "url"
+   ]
+  },
+  "search_my_files": {
+   "fields": {
+    "query": {
+     "type": "string",
+     "empty": false
+    }
+   },
+   "required": [
+    "query"
+   ]
+  },
+  "search_past_chats": {
+   "fields": {
+    "query": {
+     "type": "string",
+     "empty": false
+    }
+   },
+   "required": [
+    "query"
+   ]
+  },
+  "memory": {
+   "fields": {
+    "action": {
+     "type": "string",
+     "enum": [
+      "add",
+      "replace",
+      "remove"
+     ],
+     "enum_ci": true
+    },
+    "target": {
+     "type": "string",
+     "enum": [
+      "user",
+      "notes",
+      "lessons"
+     ],
+     "enum_ci": true,
+     "note": "'lessons' is not in the schema but the handler accepts it; an unknown value is silently turned into 'user' today"
+    },
+    "text": {
+     "type": "string",
+     "empty": true
+    },
+    "old_text": {
+     "type": "string",
+     "empty": true
+    }
+   },
+   "required": [],
+   "defaults": {
+    "action": "add",
+    "target": "user"
+   },
+   "by_action": {
+    "add": {
+     "required": [
+      "text"
+     ]
+    },
+    "replace": {
+     "required": [
+      "text",
+      "old_text"
+     ]
+    },
+    "remove": {
+     "required": [
+      "old_text"
+     ]
+    }
+   }
+  },
+  "use_skill": {
+   "fields": {
+    "name": {
+     "type": "string",
+     "empty": false
+    }
+   },
+   "required": [
+    "name"
+   ]
+  },
+  "save_skill": {
+   "fields": {
+    "name": {
+     "type": "string",
+     "empty": false
+    },
+    "description": {
+     "type": "string",
+     "empty": false
+    },
+    "instructions": {
+     "type": "string",
+     "empty": false
+    }
+   },
+   "required": [
+    "name",
+    "description",
+    "instructions"
+   ]
+  },
+  "take_screenshot": {
+   "fields": {},
+   "required": []
+  },
+  "disk_report": {
+   "fields": {},
+   "required": []
+  },
+  "update_plan": {
+   "fields": {
+    "steps": {
+     "type": "array",
+     "empty": false,
+     "max_items": 15,
+     "items": {
+      "type": "object",
+      "required": [
+       "text"
+      ],
+      "properties": {
+       "text": {
+        "type": "string",
+        "empty": false
+       },
+       "done": {
+        "type": "boolean"
+       }
+      }
+     },
+     "coerce": [
+      "strings_to_step_objects"
+     ]
+    }
+   },
+   "required": [
+    "steps"
+   ]
+  },
+  "project": {
+   "fields": {
+    "action": {
+     "type": "string",
+     "enum": [
+      "start",
+      "open",
+      "status",
+      "done",
+      "add_step",
+      "log_error",
+      "stop"
+     ],
+     "enum_ci": true
+    },
+    "folder": {
+     "type": "string",
+     "empty": true
+    },
+    "goal": {
+     "type": "string",
+     "empty": true
+    },
+    "steps": {
+     "type": "array_or_string",
+     "items": "string"
+    },
+    "step": {
+     "type": "integer",
+     "min": 1
+    },
+    "note": {
+     "type": "string",
+     "empty": true
+    },
+    "text": {
+     "type": "string",
+     "empty": true
+    },
+    "error": {
+     "type": "string",
+     "empty": true
+    },
+    "fix": {
+     "type": "string",
+     "empty": true
+    }
+   },
+   "required": [],
+   "defaults": {
+    "action": "status"
+   },
+   "by_action": {
+    "start": {
+     "required": [
+      "folder",
+      "steps"
+     ],
+     "min_items": {
+      "steps": 2
+     }
+    },
+    "add_step": {
+     "required": [
+      "text"
+     ]
+    },
+    "log_error": {
+     "required": [
+      "error",
+      "fix"
+     ]
+    }
+   }
+  },
+  "ask_online_ai": {
+   "fields": {
+    "question": {
+     "type": "string",
+     "empty": false
+    },
+    "why": {
+     "type": "string",
+     "empty": true
+    }
+   },
+   "required": [
+    "question"
+   ]
+  },
+  "run_plugin": {
+   "fields": {
+    "name": {
+     "type": "string",
+     "enum_ci": true,
+     "strip_prefix": "/",
+     "enum_dynamic": "advertised schema"
+    },
+    "arg": {
+     "type": "string",
+     "empty": true
+    }
+   },
+   "required": [
+    "name"
+   ]
+  },
+  "lab_add_finding": {
+   "fields": {
+    "text": {
+     "type": "string",
+     "empty": false
+    },
+    "severity": {
+     "type": "string",
+     "enum": [
+      "info",
+      "low",
+      "medium",
+      "high",
+      "critical"
+     ],
+     "enum_ci": true
+    }
+   },
+   "required": [
+    "text"
+   ],
+   "defaults": {
+    "severity": "info"
+   }
+  },
+  "gmail": {
+   "fields": {
+    "action": {
+     "type": "string",
+     "enum": [
+      "search",
+      "read",
+      "send",
+      "reply",
+      "draft",
+      "archive",
+      "trash",
+      "mark_read",
+      "mark_unread",
+      "star"
+     ],
+     "enum_ci": true
+    },
+    "query": {
+     "type": "string",
+     "empty": true
+    },
+    "id": {
+     "type": "string",
+     "empty": true
+    },
+    "to": {
+     "type": "string",
+     "empty": true
+    },
+    "cc": {
+     "type": "string",
+     "empty": true
+    },
+    "subject": {
+     "type": "string",
+     "empty": true
+    },
+    "body": {
+     "type": "string",
+     "empty": true
+    },
+    "account": {
+     "type": "string",
+     "empty": true
+    }
+   },
+   "required": [
+    "action"
+   ],
+   "action_aliases": {
+    "list": "search",
+    "find": "search",
+    "inbox": "search",
+    "get": "read",
+    "open": "read",
+    "compose": "send",
+    "write": "send",
+    "email": "send"
+   },
+   "by_action": {
+    "read": {
+     "required": [
+      "id"
+     ]
+    },
+    "send": {
+     "required": [
+      "to",
+      "body"
+     ],
+     "patterns": {
+      "to": "@"
+     }
+    },
+    "reply": {
+     "required": [
+      "id",
+      "body"
+     ]
+    },
+    "draft": {
+     "required": [
+      "body"
+     ],
+     "any_of": [
+      [
+       "to",
+       "id"
+      ]
+     ]
+    },
+    "archive": {
+     "required": [
+      "id"
+     ]
+    },
+    "trash": {
+     "required": [
+      "id"
+     ]
+    },
+    "mark_read": {
+     "required": [
+      "id"
+     ]
+    },
+    "mark_unread": {
+     "required": [
+      "id"
+     ]
+    },
+    "star": {
+     "required": [
+      "id"
+     ]
+    }
+   },
+   "needs_connected": true
+  },
+  "calendar": {
+   "fields": {
+    "action": {
+     "type": "string",
+     "enum": [
+      "list",
+      "create",
+      "update",
+      "delete"
+     ],
+     "enum_ci": true
+    },
+    "start": {
+     "type": "string",
+     "empty": true
+    },
+    "end": {
+     "type": "string",
+     "empty": true
+    },
+    "days": {
+     "type": "integer"
+    },
+    "query": {
+     "type": "string",
+     "empty": true
+    },
+    "title": {
+     "type": "string",
+     "empty": true
+    },
+    "description": {
+     "type": "string",
+     "empty": true
+    },
+    "location": {
+     "type": "string",
+     "empty": true
+    },
+    "attendees": {
+     "type": "array",
+     "items": "string",
+     "coerce": [
+      "string_to_list"
+     ]
+    },
+    "event_id": {
+     "type": "string",
+     "empty": true
+    },
+    "account": {
+     "type": "string",
+     "empty": true
+    }
+   },
+   "required": [
+    "action"
+   ],
+   "action_aliases": {
+    "list_events": "list",
+    "events": "list",
+    "upcoming": "list",
+    "week": "list",
+    "read": "list",
+    "view": "list",
+    "show": "list",
+    "search": "list",
+    "add": "create",
+    "new": "create",
+    "create_event": "create",
+    "add_event": "create",
+    "edit": "update",
+    "change": "update",
+    "remove": "delete",
+    "cancel": "delete"
+   },
+   "by_action": {
+    "create": {
+     "required": [
+      "start"
+     ]
+    },
+    "update": {
+     "required": [
+      "event_id"
+     ],
+     "any_of": [
+      [
+       "title",
+       "start",
+       "description",
+       "location"
+      ]
+     ]
+    },
+    "delete": {
+     "required": [
+      "event_id"
+     ]
+    }
+   },
+   "needs_connected": true
+  },
+  "drive": {
+   "fields": {
+    "action": {
+     "type": "string",
+     "enum": [
+      "search",
+      "read",
+      "upload",
+      "make_folder",
+      "trash"
+     ],
+     "enum_ci": true
+    },
+    "query": {
+     "type": "string",
+     "empty": true
+    },
+    "file_id": {
+     "type": "string",
+     "empty": true
+    },
+    "path": {
+     "type": "string",
+     "empty": true
+    },
+    "convert": {
+     "type": "boolean"
+    },
+    "name": {
+     "type": "string",
+     "empty": true
+    },
+    "folder_id": {
+     "type": "string",
+     "empty": true
+    },
+    "account": {
+     "type": "string",
+     "empty": true
+    }
+   },
+   "required": [
+    "action"
+   ],
+   "action_aliases": {
+    "find": "search",
+    "list": "search",
+    "recent": "search",
+    "open": "read",
+    "get": "read",
+    "download": "read",
+    "create_folder": "make_folder",
+    "mkdir": "make_folder",
+    "delete": "trash"
+   },
+   "by_action": {
+    "read": {
+     "required": [
+      "file_id"
+     ]
+    },
+    "upload": {
+     "required": [
+      "path"
+     ]
+    },
+    "trash": {
+     "required": [
+      "file_id"
+     ]
+    }
+   },
+   "needs_connected": true
+  },
+  "tasks": {
+   "fields": {
+    "action": {
+     "type": "string",
+     "enum": [
+      "lists",
+      "list",
+      "add",
+      "complete",
+      "delete"
+     ],
+     "enum_ci": true
+    },
+    "list": {
+     "type": "string",
+     "empty": true
+    },
+    "title": {
+     "type": "string",
+     "empty": true
+    },
+    "notes": {
+     "type": "string",
+     "empty": true
+    },
+    "due": {
+     "type": "string",
+     "empty": true
+    },
+    "id": {
+     "type": "string",
+     "empty": true
+    },
+    "include_done": {
+     "type": "boolean"
+    },
+    "account": {
+     "type": "string",
+     "empty": true
+    }
+   },
+   "required": [
+    "action"
+   ],
+   "action_aliases": {
+    "show": "list",
+    "get": "list",
+    "create": "add",
+    "new": "add",
+    "done": "complete",
+    "finish": "complete",
+    "remove": "delete"
+   },
+   "by_action": {
+    "add": {
+     "required": [
+      "title"
+     ],
+     "patterns": {
+      "due": "^\\d{4}-\\d{2}-\\d{2}"
+     },
+     "pattern_optional": true
+    },
+    "complete": {
+     "required": [
+      "id"
+     ]
+    },
+    "delete": {
+     "required": [
+      "id"
+     ]
+    }
+   },
+   "needs_connected": true
+  },
+  "classroom": {
+   "fields": {
+    "action": {
+     "type": "string",
+     "enum": [
+      "courses",
+      "coursework",
+      "announcements"
+     ],
+     "enum_ci": true
+    },
+    "course": {
+     "type": "string",
+     "empty": true
+    },
+    "account": {
+     "type": "string",
+     "empty": true
+    }
+   },
+   "required": [
+    "action"
+   ],
+   "action_aliases": {
+    "assignments": "coursework",
+    "homework": "coursework",
+    "list": "courses",
+    "news": "announcements"
+   },
+   "needs_connected": true
+  },
+  "youtube": {
+   "fields": {
+    "action": {
+     "type": "string",
+     "enum": [
+      "search"
+     ],
+     "enum_ci": true
+    },
+    "query": {
+     "type": "string",
+     "empty": false
+    },
+    "limit": {
+     "type": "integer",
+     "on_range": "clamp",
+     "min": 1,
+     "max": 25
+    },
+    "account": {
+     "type": "string",
+     "empty": true
+    }
+   },
+   "required": [
+    "action",
+    "query"
+   ],
+   "needs_connected": true
+  },
+  "github": {
+   "fields": {
+    "action": {
+     "type": "string",
+     "enum": [
+      "repos",
+      "repo",
+      "issues",
+      "issue",
+      "pulls",
+      "read_file",
+      "runs",
+      "notifications",
+      "create_issue",
+      "comment",
+      "close_issue",
+      "create_repo",
+      "write_file"
+     ],
+     "enum_ci": true
+    },
+    "repo": {
+     "type": "string",
+     "empty": true
+    },
+    "number": {
+     "type": "integer",
+     "min": 1
+    },
+    "path": {
+     "type": "string",
+     "empty": true
+    },
+    "ref": {
+     "type": "string",
+     "empty": true
+    },
+    "state": {
+     "type": "string",
+     "enum": [
+      "open",
+      "closed",
+      "all"
+     ],
+     "enum_ci": true
+    },
+    "title": {
+     "type": "string",
+     "empty": true
+    },
+    "body": {
+     "type": "string",
+     "empty": true
+    },
+    "content": {
+     "type": "string",
+     "empty": true
+    },
+    "message": {
+     "type": "string",
+     "empty": true
+    },
+    "private": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "action"
+   ],
+   "action_aliases": {
+    "list_repos": "repos",
+    "list": "repos",
+    "list_issues": "issues",
+    "new_issue": "create_issue"
+   },
+   "by_action": {
+    "repo": {
+     "required": [
+      "repo"
+     ]
+    },
+    "issues": {
+     "required": [
+      "repo"
+     ]
+    },
+    "issue": {
+     "required": [
+      "repo",
+      "number"
+     ]
+    },
+    "pulls": {
+     "required": [
+      "repo"
+     ]
+    },
+    "read_file": {
+     "required": [
+      "repo",
+      "path"
+     ]
+    },
+    "runs": {
+     "required": [
+      "repo"
+     ]
+    },
+    "create_issue": {
+     "required": [
+      "repo",
+      "title"
+     ]
+    },
+    "comment": {
+     "required": [
+      "repo",
+      "number",
+      "body"
+     ]
+    },
+    "close_issue": {
+     "required": [
+      "repo",
+      "number"
+     ]
+    },
+    "create_repo": {
+     "any_of": [
+      [
+       "repo",
+       "title"
+      ]
+     ]
+    },
+    "write_file": {
+     "required": [
+      "repo",
+      "path",
+      "content"
+     ],
+     "allow_empty_required": [
+      "content"
+     ]
+    }
+   },
+   "needs_connected": true
+  },
+  "notion": {
+   "fields": {
+    "action": {
+     "type": "string",
+     "enum": [
+      "search",
+      "read",
+      "create_page",
+      "append",
+      "archive"
+     ],
+     "enum_ci": true
+    },
+    "query": {
+     "type": "string",
+     "empty": true
+    },
+    "page_id": {
+     "type": "string",
+     "empty": true
+    },
+    "parent_id": {
+     "type": "string",
+     "empty": true
+    },
+    "title": {
+     "type": "string",
+     "empty": true
+    },
+    "content": {
+     "type": "string",
+     "empty": true
+    }
+   },
+   "required": [
+    "action"
+   ],
+   "action_aliases": {
+    "find": "search",
+    "list": "search",
+    "get": "read",
+    "open": "read",
+    "create": "create_page",
+    "add": "append",
+    "write": "append"
+   },
+   "by_action": {
+    "read": {
+     "required": [
+      "page_id"
+     ]
+    },
+    "create_page": {
+     "required": [
+      "parent_id"
+     ]
+    },
+    "append": {
+     "required": [
+      "page_id",
+      "content"
+     ]
+    },
+    "archive": {
+     "required": [
+      "page_id"
+     ]
+    }
+   },
+   "needs_connected": true
+  },
+  "wellness": {
+   "fields": {
+    "action": {
+     "type": "string",
+     "enum": [
+      "today",
+      "take",
+      "creatine",
+      "water",
+      "habit"
+     ],
+     "enum_ci": true
+    },
+    "items": {
+     "type": "string",
+     "empty": true
+    },
+    "grams": {
+     "type": "number",
+     "min": 0,
+     "exclusive_min": true
+    },
+    "ml": {
+     "type": "integer",
+     "min": 1
+    },
+    "day": {
+     "type": "string",
+     "empty": true
+    },
+    "again": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "action"
+   ],
+   "action_aliases": {
+    "read": "today",
+    "status": "today",
+    "plan": "today"
+   },
+   "aliases": {
+    "items": [
+     "query"
+    ],
+    "ml": [
+     "amount"
+    ]
+   },
+   "by_action": {
+    "take": {
+     "required": [
+      "items"
+     ]
+    },
+    "habit": {
+     "required": [
+      "items"
+     ]
+    },
+    "water": {
+     "required": [
+      "ml"
+     ]
+    }
+   },
+   "needs_connected": true
+  },
+  "find_skills": {
+   "fields": {
+    "query": {
+     "type": "string",
+     "empty": false
+    }
+   },
+   "required": [
+    "query"
+   ]
+  },
+  "fetch_skill": {
+   "fields": {
+    "repo": {
+     "type": "string",
+     "empty": false
+    },
+    "name": {
+     "type": "string",
+     "empty": false
+    }
+   },
+   "required": [
+    "repo",
+    "name"
+   ]
+  }
+ }
+}

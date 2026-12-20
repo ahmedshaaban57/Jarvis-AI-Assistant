@@ -1,0 +1,722 @@
+[
+ {
+  "fn": "doc_asked",
+  "text": "Please write report.docx",
+  "want": true,
+  "why": "#240: write + real Office filename"
+ },
+ {
+  "fn": "doc_asked",
+  "text": "Please create\nbudget.xlsx",
+  "want": true,
+  "why": "#240: request wrapped across two lines"
+ },
+ {
+  "fn": "doc_asked",
+  "text": "How do I format the columns?Please create sample.xlsx.",
+  "want": true,
+  "why": "#240: how-to sentence, then a separate direct request"
+ },
+ {
+  "fn": "doc_asked",
+  "text": "Make me an Excel sheet of my monthly expenses",
+  "want": true,
+  "why": "direct: make + Excel"
+ },
+ {
+  "fn": "doc_asked",
+  "text": "Create a PowerPoint presentation about phishing, 8 slides",
+  "want": true,
+  "why": "direct: create + PowerPoint"
+ },
+ {
+  "fn": "doc_asked",
+  "text": "Generate a Word document with my CV",
+  "want": true,
+  "why": "direct: generate + Word document"
+ },
+ {
+  "fn": "doc_asked",
+  "text": "Build a slide deck for my CTI lecture summary",
+  "want": true,
+  "why": "direct: build + slide deck"
+ },
+ {
+  "fn": "doc_asked",
+  "text": "Prepare a presentation on SQL injection for Sunday",
+  "want": true,
+  "why": "direct: prepare + presentation"
+ },
+ {
+  "fn": "doc_asked",
+  "text": "Save the table as grades.xlsx",
+  "want": true,
+  "why": "save + real filename"
+ },
+ {
+  "fn": "doc_asked",
+  "text": "write the summary to notes.docx please",
+  "want": true,
+  "why": "write + real filename"
+ },
+ {
+  "fn": "doc_asked",
+  "text": "Can you make a spreadsheet tracking my referee matches?",
+  "want": true,
+  "why": "polite question form is still a direct request, not a how-to"
+ },
+ {
+  "fn": "doc_asked",
+  "text": "Could you create a Word file with these meeting notes",
+  "want": true,
+  "why": "polite request without a question mark"
+ },
+ {
+  "fn": "doc_asked",
+  "text": "Turn this into a pptx please",
+  "want": true,
+  "why": "intent is a file; verb 'turn into' is not in DOC_ASK (expected miss)"
+ },
+ {
+  "fn": "doc_asked",
+  "text": "Export this table to Excel",
+  "want": true,
+  "why": "intent is a file; 'export' is not in DOC_ASK (expected miss)"
+ },
+ {
+  "fn": "doc_asked",
+  "text": "I need an Excel file listing all the CVEs in this text",
+  "want": true,
+  "why": "'I need' is a request; no make/create verb (expected miss)"
+ },
+ {
+  "fn": "doc_asked",
+  "text": "Make Sara's Excel sheet for the team's expenses",
+  "want": true,
+  "why": "two apostrophes: QUOTED strips \"s Excel sheet for the team\" (bug probe)"
+ },
+ {
+  "fn": "doc_asked",
+  "text": "Make the slides for tomorrow's lab, 6 slides on Snort rules",
+  "want": true,
+  "why": "one apostrophe only; 'make the slides' (slides alone not in DOC_ASK)"
+ },
+ {
+  "fn": "doc_asked",
+  "text": "Create a deck with 5 slides about ransomware.",
+  "want": true,
+  "why": "deck is in DOC_ASK"
+ },
+ {
+  "fn": "doc_asked",
+  "text": "اعملي شيت اكسل للمصاريف",
+  "want": true,
+  "why": "Egyptian: make me an Excel sheet"
+ },
+ {
+  "fn": "doc_asked",
+  "text": "اعمل باوربوينت عن الفيشينج",
+  "want": true,
+  "why": "Egyptian: make a PowerPoint"
+ },
+ {
+  "fn": "doc_asked",
+  "text": "ممكن تعملي ملف اكسل بالدرجات",
+  "want": true,
+  "why": "Egyptian polite 'can you make me' (تعملي is not in DOC_ASK_AR: expected miss)"
+ },
+ {
+  "fn": "doc_asked",
+  "text": "عايز ملف وورد فيه السي في بتاعي",
+  "want": true,
+  "why": "Egyptian 'I want a Word file' (no verb: expected miss)"
+ },
+ {
+  "fn": "doc_asked",
+  "text": "حضرلي بريزنتيشن عن الشبكات",
+  "want": true,
+  "why": "Egyptian 'prepare me a presentation' (حضرلي not in DOC_ASK_AR)"
+ },
+ {
+  "fn": "doc_asked",
+  "text": "اعمل report.docx فيه الملخص",
+  "want": true,
+  "why": "Arabic verb + English filename"
+ },
+ {
+  "fn": "doc_asked",
+  "text": "سيف الجدول ده في grades.xlsx",
+  "want": true,
+  "why": "Arabic 'save' + filename (DOC_SAVE is English-only: expected miss)"
+ },
+ {
+  "fn": "doc_asked",
+  "text": "e3mly excel sheet bel masareef",
+  "want": true,
+  "why": "Franco-Arabic: make me an Excel sheet"
+ },
+ {
+  "fn": "doc_asked",
+  "text": "a3mel presentation 3an el firewall",
+  "want": true,
+  "why": "Franco-Arabic: make a presentation"
+ },
+ {
+  "fn": "doc_asked",
+  "text": "make a powerpoint about firewalls",
+  "want": true,
+  "why": "lower-case, no punctuation"
+ },
+ {
+  "fn": "doc_asked",
+  "text": "ةشنث شى ثءؤثم ساثثف",
+  "want": true,
+  "why": "English typed on the Arabic layout ('make an excel sheet'): unreadable, expected miss; Jarvis should ask [fixed by Claude: m is ة and n is ى on the Arabic layout; Jarvis now decodes these]"
+ },
+ {
+  "fn": "doc_asked",
+  "text": "ؤقثشفث ش صخقي بهمث",
+  "want": true,
+  "why": "English typed on the Arabic layout ('create a word file'): expected miss"
+ },
+ {
+  "fn": "doc_asked",
+  "text": "Don't create sample.xlsx",
+  "want": false,
+  "why": "#240: negated"
+ },
+ {
+  "fn": "doc_asked",
+  "text": "I already asked Ahmed to create a spreadsheet.",
+  "want": false,
+  "why": "#240: reported, someone else asked"
+ },
+ {
+  "fn": "doc_asked",
+  "text": "How do I create a pivot table in Excel?",
+  "want": false,
+  "why": "#230: how-to"
+ },
+ {
+  "fn": "doc_asked",
+  "text": "What's the best way to make a presentation look professional?",
+  "want": false,
+  "why": "'best way' question"
+ },
+ {
+  "fn": "doc_asked",
+  "text": "How can I create a Word document with a table of contents?",
+  "want": false,
+  "why": "how-to"
+ },
+ {
+  "fn": "doc_asked",
+  "text": "Explain how to build a slide deck in PowerPoint",
+  "want": false,
+  "why": "explain how: a guide, not a file"
+ },
+ {
+  "fn": "doc_asked",
+  "text": "Can you tell me how to make an Excel chart?",
+  "want": false,
+  "why": "can you tell me how"
+ },
+ {
+  "fn": "doc_asked",
+  "text": "My teacher said to create a PowerPoint for Monday",
+  "want": false,
+  "why": "reported instruction from someone else; Jarvis should ask, not build"
+ },
+ {
+  "fn": "doc_asked",
+  "text": "He wrote \"make an Excel sheet\" in the group, what did he mean?",
+  "want": false,
+  "why": "quoted text"
+ },
+ {
+  "fn": "doc_asked",
+  "text": "Read report.docx and summarise it",
+  "want": false,
+  "why": "reading a file, not making one"
+ },
+ {
+  "fn": "doc_asked",
+  "text": "Open budget.xlsx and tell me the total",
+  "want": false,
+  "why": "reading a file"
+ },
+ {
+  "fn": "doc_asked",
+  "text": "The presentation went well yesterday",
+  "want": false,
+  "why": "statement, no request"
+ },
+ {
+  "fn": "doc_asked",
+  "text": "Should I make a spreadsheet or use Notion for this?",
+  "want": false,
+  "why": "advice question"
+ },
+ {
+  "fn": "doc_asked",
+  "text": "Don't make a PowerPoint, just give me bullet points",
+  "want": false,
+  "why": "negated"
+ },
+ {
+  "fn": "doc_asked",
+  "text": "No need to create a Word file",
+  "want": false,
+  "why": "negated"
+ },
+ {
+  "fn": "doc_asked",
+  "text": "Fix my code: openpyxl can't create the workbook",
+  "want": false,
+  "why": "debugging code that makes files"
+ },
+ {
+  "fn": "doc_asked",
+  "text": "Write a Python script that creates an xlsx file",
+  "want": false,
+  "why": "asks for code, not the file itself"
+ },
+ {
+  "fn": "doc_asked",
+  "text": "Create a new folder called Excel stuff",
+  "want": false,
+  "why": "folder named Excel (false-positive probe)"
+ },
+ {
+  "fn": "doc_asked",
+  "text": "Make it shorter, this is for my presentation tomorrow",
+  "want": false,
+  "why": "editing text that is FOR a presentation (false-positive probe)"
+ },
+ {
+  "fn": "doc_asked",
+  "text": "Generate a strong password for my Excel file",
+  "want": false,
+  "why": "password, not a file (false-positive probe)"
+ },
+ {
+  "fn": "doc_asked",
+  "text": "I'm learning how to make spreadsheets in Excel",
+  "want": false,
+  "why": "learning statement"
+ },
+ {
+  "fn": "doc_asked",
+  "text": "ازاي اعمل pivot table في الاكسل؟",
+  "want": false,
+  "why": "Egyptian how-to"
+ },
+ {
+  "fn": "doc_asked",
+  "text": "ايه احسن طريقة اعمل بيها باوربوينت؟",
+  "want": false,
+  "why": "Egyptian 'what's the best way' (not in HOWTO_CLAUSE: probe)"
+ },
+ {
+  "fn": "doc_asked",
+  "text": "متعملش ملف اكسل، قولي بس الخطوات",
+  "want": false,
+  "why": "Egyptian negated"
+ },
+ {
+  "fn": "doc_asked",
+  "text": "الدكتور قالنا نعمل باوربوينت",
+  "want": false,
+  "why": "Egyptian reported"
+ },
+ {
+  "fn": "doc_asked",
+  "text": "اقرا الملف report.docx ولخصه",
+  "want": false,
+  "why": "Egyptian: read and summarise"
+ },
+ {
+  "fn": "doc_asked",
+  "text": "ezay a3mel chart fe excel?",
+  "want": false,
+  "why": "Franco how-to"
+ },
+ {
+  "fn": "doc_asked",
+  "text": "Can Excel create charts automatically?",
+  "want": false,
+  "why": "question about Excel's features"
+ },
+ {
+  "fn": "doc_asked",
+  "text": "Prepare me for the exam, the slides are in my Downloads folder",
+  "want": false,
+  "why": "prepare + slides elsewhere (false-positive probe)"
+ },
+ {
+  "fn": "git_do",
+  "text": "Commit parser.py",
+  "want": true,
+  "why": "#240"
+ },
+ {
+  "fn": "git_do",
+  "text": "git push -u upstream feature/api",
+  "want": true,
+  "why": "#240"
+ },
+ {
+  "fn": "git_do",
+  "text": "Please git commit",
+  "want": true,
+  "why": "#240"
+ },
+ {
+  "fn": "git_do",
+  "text": "Commit just the README change",
+  "want": true,
+  "why": "#235"
+ },
+ {
+  "fn": "git_do",
+  "text": "Push my changes to GitHub",
+  "want": true,
+  "why": "push + object + github destination"
+ },
+ {
+  "fn": "git_do",
+  "text": "commit and push the fix",
+  "want": true,
+  "why": "both verbs; 'commit and' has no object after commit (probe)"
+ },
+ {
+  "fn": "git_do",
+  "text": "Commit these changes with the message 'fix login bug'",
+  "want": true,
+  "why": "quoted message must not hide the request"
+ },
+ {
+  "fn": "git_do",
+  "text": "push to origin main",
+  "want": true,
+  "why": "bare push to origin (no object: probe)"
+ },
+ {
+  "fn": "git_do",
+  "text": "Can you push the branch to origin?",
+  "want": true,
+  "why": "polite question form"
+ },
+ {
+  "fn": "git_do",
+  "text": "git add . and commit",
+  "want": true,
+  "why": "add then commit"
+ },
+ {
+  "fn": "git_do",
+  "text": "Stage everything and commit it",
+  "want": true,
+  "why": "commit it (object 'it' alone: probe)"
+ },
+ {
+  "fn": "git_do",
+  "text": "Push the latest commit to my repo",
+  "want": true,
+  "why": "push + commit object + my repo"
+ },
+ {
+  "fn": "git_do",
+  "text": "commit the changes",
+  "want": true,
+  "why": "plain"
+ },
+ {
+  "fn": "git_do",
+  "text": "Please push my commits",
+  "want": true,
+  "why": "plain"
+ },
+ {
+  "fn": "git_do",
+  "text": "Make a commit for the new tests",
+  "want": true,
+  "why": "'make a commit' phrasing (expected miss)"
+ },
+ {
+  "fn": "git_do",
+  "text": "Commit everything, then push to remote",
+  "want": true,
+  "why": "comma-split clauses"
+ },
+ {
+  "fn": "git_do",
+  "text": "Commit the changes to the feature branch",
+  "want": true,
+  "why": "destination is a branch"
+ },
+ {
+  "fn": "git_do",
+  "text": "Push the code to ahmedshaaban57/central",
+  "want": true,
+  "why": "owner/name destination"
+ },
+ {
+  "fn": "git_do",
+  "text": "اعمل commit للتعديلات",
+  "want": true,
+  "why": "Egyptian + English verb (Arabic lead word before commit: probe)"
+ },
+ {
+  "fn": "git_do",
+  "text": "اعمل push على الريبو",
+  "want": true,
+  "why": "Egyptian: push to the repo"
+ },
+ {
+  "fn": "git_do",
+  "text": "ارفع التعديلات على جيت هاب",
+  "want": true,
+  "why": "Egyptian 'upload the changes to GitHub' = push (no English verb: expected miss)"
+ },
+ {
+  "fn": "git_do",
+  "text": "كوميت التغييرات واعمل بوش",
+  "want": true,
+  "why": "Arabic transliteration of commit/push (expected miss)"
+ },
+ {
+  "fn": "git_do",
+  "text": "e3ml commit lel changes",
+  "want": true,
+  "why": "Franco-Arabic commit"
+ },
+ {
+  "fn": "git_do",
+  "text": "push el code 3la github",
+  "want": true,
+  "why": "Franco-Arabic push"
+ },
+ {
+  "fn": "git_do",
+  "text": "لهف حعسا",
+  "want": true,
+  "why": "'git push' typed on the Arabic layout: expected miss; Jarvis should ask"
+ },
+ {
+  "fn": "git_do",
+  "text": "ؤخةةهف فاث ؤاشىلثس",
+  "want": true,
+  "why": "'commit the changes' on the Arabic layout: expected miss [fixed by Claude: m is ة and n is ى on the Arabic layout; Jarvis now decodes these]"
+ },
+ {
+  "fn": "git_do",
+  "text": "Push notifications for this GitHub repo are broken",
+  "want": false,
+  "why": "#240"
+ },
+ {
+  "fn": "git_do",
+  "text": "Commit to the changes in our roadmap",
+  "want": false,
+  "why": "#240"
+ },
+ {
+  "fn": "git_do",
+  "text": "Push changes to tomorrow's meeting to the team calendar",
+  "want": false,
+  "why": "#240"
+ },
+ {
+  "fn": "git_do",
+  "text": "Before I push, review the changes in my branch",
+  "want": false,
+  "why": "#235: review request"
+ },
+ {
+  "fn": "git_do",
+  "text": "What does git commit --amend do?",
+  "want": false,
+  "why": "explanation"
+ },
+ {
+  "fn": "git_do",
+  "text": "Explain the difference between git push and git pull",
+  "want": false,
+  "why": "explanation"
+ },
+ {
+  "fn": "git_do",
+  "text": "Write a guide on how to commit and push with git",
+  "want": false,
+  "why": "git in a guide"
+ },
+ {
+  "fn": "git_do",
+  "text": "How do I push to GitHub without typing a password?",
+  "want": false,
+  "why": "how-to"
+ },
+ {
+  "fn": "git_do",
+  "text": "I'm committed to finishing this project by Friday",
+  "want": false,
+  "why": "committed (adjective)"
+ },
+ {
+  "fn": "git_do",
+  "text": "Let's commit to a plan for the week",
+  "want": false,
+  "why": "commit to a plan"
+ },
+ {
+  "fn": "git_do",
+  "text": "How many push-ups should I do a day?",
+  "want": false,
+  "why": "push-ups"
+ },
+ {
+  "fn": "git_do",
+  "text": "The commit message said \"fix bug\", is that good enough?",
+  "want": false,
+  "why": "about a commit message"
+ },
+ {
+  "fn": "git_do",
+  "text": "My friend wrote 'git push --force' in the chat, is that dangerous?",
+  "want": false,
+  "why": "quoted example"
+ },
+ {
+  "fn": "git_do",
+  "text": "Don't push yet, I want to review first",
+  "want": false,
+  "why": "negated"
+ },
+ {
+  "fn": "git_do",
+  "text": "Don't commit the .env file",
+  "want": false,
+  "why": "negated instruction (a warning, not a request)"
+ },
+ {
+  "fn": "git_do",
+  "text": "Show me the last 5 commits",
+  "want": false,
+  "why": "read-only log"
+ },
+ {
+  "fn": "git_do",
+  "text": "Did my last push succeed?",
+  "want": false,
+  "why": "status question"
+ },
+ {
+  "fn": "git_do",
+  "text": "Review my commit history",
+  "want": false,
+  "why": "review"
+ },
+ {
+  "fn": "git_do",
+  "text": "Push the reset button on the router",
+  "want": false,
+  "why": "physical push"
+ },
+ {
+  "fn": "git_do",
+  "text": "Push the meeting to next week",
+  "want": false,
+  "why": "reschedule"
+ },
+ {
+  "fn": "git_do",
+  "text": "Commit this to memory: my exam is on Sunday",
+  "want": false,
+  "why": "memory, not git (false-positive probe)"
+ },
+ {
+  "fn": "git_do",
+  "text": "Undo my last commit",
+  "want": false,
+  "why": "different action (undo/reset): should be asked, not routed as commit/push"
+ },
+ {
+  "fn": "git_do",
+  "text": "Push the code review to Thursday",
+  "want": false,
+  "why": "'code' object but a reschedule (false-positive probe)"
+ },
+ {
+  "fn": "git_do",
+  "text": "Commit the fix to memory, I'll need it in the exam",
+  "want": false,
+  "why": "'fix' object, destination is memory"
+ },
+ {
+  "fn": "git_do",
+  "text": "يعني ايه git push؟",
+  "want": false,
+  "why": "Egyptian: what does git push mean"
+ },
+ {
+  "fn": "git_do",
+  "text": "ازاي اعمل commit في git؟",
+  "want": false,
+  "why": "Egyptian how-to"
+ },
+ {
+  "fn": "git_do",
+  "text": "متعملش push دلوقتي",
+  "want": false,
+  "why": "Egyptian negated (no English negation word: probe)"
+ },
+ {
+  "fn": "git_do",
+  "text": "الاشعارات بتاعة push مش شغالة",
+  "want": false,
+  "why": "Egyptian: push notifications aren't working"
+ },
+ {
+  "fn": "git_do",
+  "text": "ya3ni eh git commit?",
+  "want": false,
+  "why": "Franco: what is git commit"
+ },
+ {
+  "fn": "git_do",
+  "text": "The lecture slide says: git commit -m 'msg' then git push",
+  "want": false,
+  "why": "git explained in course material"
+ },
+ {
+  "fn": "git_do",
+  "text": "I pushed the changes yesterday, now what?",
+  "want": false,
+  "why": "past tense report"
+ },
+ {
+  "fn": "doc_asked",
+  "text": "Make a Word document from these notes and save it as lab3.docx",
+  "want": true,
+  "why": "make + Word + filename"
+ },
+ {
+  "fn": "doc_asked",
+  "text": "Is pptx better than pdf for sharing slides?",
+  "want": false,
+  "why": "format question"
+ },
+ {
+  "fn": "git_do",
+  "text": "push it to main",
+  "want": true,
+  "why": "push it + branch destination"
+ },
+ {
+  "fn": "git_do",
+  "text": "Push yourself, you can finish the project",
+  "want": false,
+  "why": "motivation, not git"
+ }
+]

@@ -1,0 +1,22 @@
+{
+  "_help": "Settings for Jarvis Studio. Restart Jarvis after changing this file.",
+  "model": "shosho",
+  "_model": "Which Ollama model Jarvis uses (ollama list shows yours). setup.bat sets this for you.",
+  "agent_steps": 8,
+  "_agent_steps": "How many tool uses Jarvis may chain before it must answer.",
+  "command_timeout": 600,
+  "_command_timeout": "Seconds before a command is stopped (it was probably waiting for input).",
+  "whisper_model": "small",
+  "_whisper_model": "turbo (1.6 GB, hears best), small (480 MB, good) or base (145 MB, weaker Arabic). Run setup-voice.bat to download one: it sets this for you.",
+  "whisper_language": null,
+  "_whisper_language": "null = detect each time. \"ar\" or \"en\" forces one language.",
+  "searxng": "",
+  "_searxng": "Leave empty to use DuckDuckGo. Or the address of your own SearXNG, like http://127.0.0.1:8888",
+  "wake_threshold": 0.5,
+  "_wake_threshold": "0 to 1. Higher = Hey Jarvis triggers less often by mistake.",
+  "voice_speed": 1.0,
+  "_voice_speed": "Reading-aloud speed. 1.0 normal, 1.15 a bit faster, 0.9 slower.",
+  "voice": "en_GB-alan-medium",
+  "tts_engine": "kokoro",
+  "kokoro_voice": "bm_lewis"
+}

@@ -1,0 +1,33 @@
+# Private: never upload these
+cloud.json
+data/
+workspace/
+models/
+voices/
+venv/
+.venv/
+
+# Generated
+__pycache__/
+*.pyc
+*.wav
+selftest-report.md
+selftest-report.json
+selftest-reports/
+selftest-history.json
+diagnose-online.txt
+.pytest_cache/
+*.log
+*-log.txt
+skill_library/index.db*
+fast/target/
+*.pyd
+
+# Secrets and keys
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+gh_login.txt

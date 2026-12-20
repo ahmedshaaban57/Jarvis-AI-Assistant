@@ -1,0 +1,16 @@
+[tool.ruff]
+target-version = "py312"
+force-exclude = true
+extend-exclude = ["data", "workspace", "models", "voices", "fast/target"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]
+
+[tool.bandit]
+exclude_dirs = ["tests", "venv", "data", "workspace", "models", "voices", "fast/target"]
+
+[tool.pyright]
+include = ["core", "plugins", "server.py", "jarvis.py", "launcher.py"]
+exclude = ["**/__pycache__", "data", "workspace", "venv", "models", "voices", "fast/target"]
+pythonVersion = "3.12"
+typeCheckingMode = "basic"

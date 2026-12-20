@@ -1,0 +1,23 @@
+# Runs Jarvis's full check (tests/check_all.py) on GitHub's own computers after every push,
+# so a broken change shows a red cross on GitHub instead of surprising you on the laptop.
+# Free for private repos within GitHub's monthly minutes; it never touches your laptop or Claude plan.
+name: Jarvis full check
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: windows-latest          # Jarvis is a Windows app, so test it on Windows
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install what the tests need
+        run: python -m pip install pillow pypdf python-docx python-pptx openpyxl numpy
+      - name: Run every test
+        env:
+          PYTHONIOENCODING: utf-8
+        run: python tests/check_all.py

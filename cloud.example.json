@@ -1,0 +1,7 @@
+{
+  "_help": "Easier: open 'Online AIs (keys)' in Jarvis's sidebar and paste keys there. This file is what that saves. Rename to cloud.json only if editing by hand. Never upload cloud.json (it's in .gitignore).",
+  "providers": {
+    "gemini": {"key": "PASTE-YOUR-GEMINI-KEY", "enabled": true},
+    "groq": {"key": "PASTE-YOUR-GROQ-KEY", "enabled": true}
+  }
+}

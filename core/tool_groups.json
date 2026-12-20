@@ -1,0 +1,334 @@
+{
+ "core": [
+  "run_command",
+  "read_file",
+  "list_files",
+  "write_file",
+  "edit_file",
+  "use_skill",
+  "run_plugin"
+ ],
+ "groups": {
+  "office": {
+   "tools": [
+    "create_document"
+   ],
+   "en": [
+    "\\b(word (document|file|doc)|\\.docx?|docx|powerpoint|power ?point|pptx?|excel|xlsx|spreadsheet|slides?|slide deck|deck|presentation)\\b",
+    "\\b(turn|convert|make|put|save|export|write)\\b.{0,30}\\b(it|that|this|them)\\b.{0,20}\\b(into|to|as|in)\\b.{0,15}\\b(an? )?(doc|document|report|word|sheet|table|slides?|deck|presentation|excel)\\b",
+    "\\b(make|create|write|prepare|draft)\\b.{0,30}\\b(report|memo|letter|cv|resume)\\b"
+   ],
+   "ar": [
+    "(وورد|ورد|دوكيمنت|باوربوينت|بوربوينت|اكسل|إكسل|شيت|بريزنتيشن|عرض تقديمي|سلايد|تقرير)",
+    "(حوّل|حول)(ه|ها|ي)?\\s.{0,20}(ل|إلى|الى)"
+   ]
+  },
+  "web": {
+   "tools": [
+    "web_search",
+    "read_webpage",
+    "research"
+   ],
+   "en": [
+    "\\b(search|google|look ?up|browse)\\b.{0,30}\\b(web|online|internet|net|google)\\b",
+    "\\b(search|google) (for|the)\\b",
+    "\\b(online|internet|website|web ?page|news|weather|research|articles?|links?|sources|tutorials?)\\b",
+    "https?://|\\bwww\\.|\\b\\w+\\.(com|org|net|io|edu|gov)\\b",
+    "\\b(latest|newest|current|recent|today'?s|breaking|what'?s new)\\b|\\bprice of\\b|\\bcve-\\d{4}-\\d+\\b",
+    "\\b0x[0-9a-f]{4,}\\b|\\berror (code|number)\\b|\\bblue screen\\b|\\bbsod\\b"
+   ],
+   "ar": [
+    "(ابحث|دور|دورلي|سيرش|جوجل|النت|الانترنت|الإنترنت|موقع|اخبار|أخبار|الطقس|سعر|احدث|أحدث|اخر|آخر)"
+   ]
+  },
+  "link_reputation": {
+   "tools": ["check_link"],
+   "en": [
+    "https?://[^\\s]+.{0,25}\\b(?:safe|malicious|phishing|suspicious)\\b",
+    "\\b(?:check|scan|verify|vet)\\b.{0,35}\\b(?:links?|urls?|https?)\\b",
+    "\\b(?:links?|urls?)\\b.{0,65}\\b(?:safe|suspicious|malicious|phishing|reputation)\\b",
+    "\\b(?:safe|suspicious|malicious|phishing|reputation)\\b.{0,35}\\b(?:links?|urls?)\\b"
+   ],
+   "ar": [
+    "(?:افحص|فحص|اتأكد من|تحقق من).{0,28}(?:رابط|لينك)",
+    "(?:رابط|لينك).{0,35}(?:آمن|امن|مشبوه|احتيال|تصيد)"
+   ]
+  },
+  "lectures": {
+   "tools": ["explain_lecture"],
+   "en": ["\\b(?:lecture|lec|slide|course)\\b"],
+   "ar": ["(?:محاضر|سلايد|مادة)"]
+  },
+  "security_helpers": {
+   "tools": ["security_lookup", "attack_technique", "rya_file_facts", "rya_laptop_check", "system_question"],
+   "en": ["\\b(?:reputation|threatfox|urlhaus|malwarebazaar|virustotal|internetdb|alienvault|osquery|attack technique|rya|T\\d{4}|ip address|hash)\\b"],
+   "ar": ["(?:سمعة|مشبوه|هاش|افحص|تقنية|دومين|ريا)"]
+  },
+  "laptop_logs": {
+   "tools": ["check_laptop", "check_evtx_file"],
+   "en": ["\\bcheck (?:my |the )?(?:laptop|pc|computer|logs?)\\b", "\\banything suspicious\\b", "\\.evtx\\b"],
+   "ar": ["افحص (?:ال)?لابتوب", "شوف (?:ال)?لوجات", "في حاجة غريبة"]
+  },
+  "papers": {
+   "tools": ["research_papers", "find_papers", "my_papers"],
+   "en": ["\\b(?:papers?|arxiv|openalex|zotero|semantic scholar|academic studies|peer-reviewed articles)\\b"],
+   "ar": ["(?:أوراق علمية|أبحاث|ابحاث|دراسات علمية|زوتيرو|سيمانتيك سكولار)"]
+  },
+  "online_ai": {
+   "tools": [
+    "ask_online_ai"
+   ],
+   "en": [
+    "\\b(gemini|groq|chatgpt|another ai|other ais?|online ai|second opinion|stronger (ai|model))\\b"
+   ],
+   "ar": [
+    "(جيميني|رأي تاني|راي تاني)"
+   ]
+  },
+  "mail": {
+   "tools": [
+    "gmail"
+   ],
+   "en": [
+    "\\b((?:e-?)?mails?|gmail|inbox|unread|forward|mail (it|that|this|them))\\b",
+    "\\b(reply|respond) to\\b",
+    "\\bsend (it|that|this|them) to\\b",
+    "\\b(message|mail) from\\b|\\bsent me\\b",
+    "\\b(tell|let|notify|inform|update|write to|message|contact)\\s+(my |the )?(professors?|prof|doctors?|dr\\.?\\s*\\w+|teachers?|managers?|boss|supervisors?|instructors?|classmates?|teammates?|team|client)\\b"
+   ],
+   "ar": [
+    "(ايميل|إيميل|الايميلات|الإيميلات|جيميل|ابعت|ابعتلي|رد على|رسالة|انبوكس|(قول|قولي|بلغ|ابلغ|كلم)\\s*(ه|ها)?\\s*(ل)?(الدكتور|الدكتورة|المدرس|المعيد|المدير))"
+   ]
+  },
+  "calendar": {
+   "tools": [
+    "calendar"
+   ],
+   "en": [
+    "\\b(calendar|events?|meetings?|appointments?|schedule|reschedule|remind me|invite|agenda|free (slot|time))\\b",
+    "\\b(move|cancel|postpone)\\b.{0,25}\\b(meeting|event|lecture|class|appointment)\\b"
+   ],
+   "ar": [
+    "(كلندر|الكلندر|تقويم|التقويم|مواعيد|ميعاد|موعد|اجتماع|ميتينج|فكرني)"
+   ]
+  },
+  "drive": {
+   "tools": [
+    "drive"
+   ],
+   "en": [
+    "\\bgoogle drive\\b|\\b(to|in|into|from) (my )?(google )?drive\\b|\\bdrive (file|folder|link)s?\\b",
+    "\\bgoogle (docs?|sheets?|slides)\\b|\\bupload\\b"
+   ],
+   "ar": [
+    "(درايف|الدرايف|جوجل دوكس)"
+   ]
+  },
+  "tasks": {
+   "tools": [
+    "tasks"
+   ],
+   "en": [
+    "\\b(to-?do|task list|my tasks?|remind me|add .{0,40} to my (list|tasks))\\b"
+   ],
+   "ar": [
+    "(مهام|المهام|تو دو|لستة|لسته|فكرني)"
+   ]
+  },
+  "classroom": {
+   "tools": [
+    "classroom"
+   ],
+   "en": [
+    "\\b(classroom|assignments?|course ?work|due (this|next|on)|homework|announcements?)\\b"
+   ],
+   "ar": [
+    "(كلاس ?روم|الكلاسروم|واجب|الواجبات|تكليف|التكليفات|اعلانات)"
+   ]
+  },
+  "youtube": {
+   "tools": [
+    "youtube"
+   ],
+   "en": [
+    "\\b(youtube|videos?|tutorials? to watch|playlists?|channels?)\\b"
+   ],
+   "ar": [
+    "(يوتيوب|فيديو|فيديوهات|قناة)"
+   ]
+  },
+  "github": {
+   "tools": [
+    "github"
+   ],
+   "en": [
+    "\\b(github|repos?|repositor(y|ies)|issues?|pull requests?|prs?|commits?|push|branch(es)?|ci (run|result)s?|workflow runs?)\\b"
+   ],
+   "ar": [
+    "(جيت ?هاب|الريبو|ريبو|ريبوزيتوري|كوميت)"
+   ]
+  },
+  "notion": {
+   "tools": [
+    "notion"
+   ],
+   "en": [
+    "\\bnotion\\b"
+   ],
+   "ar": [
+    "(نوشن)"
+   ]
+  },
+  "wellness": {
+   "tools": [
+    "wellness"
+   ],
+   "en": [
+    "\\b(wellness|supplements?|vitamins?|zinc|omega|creatine|habits?|water intake|i took|did i take|took my|\\d+ ?ml)\\b"
+   ],
+   "ar": [
+    "(مكملات|فيتامين|كرياتين|عادة|عادات|شربت مية|مياه)"
+   ]
+  },
+  "study": {
+   "tools": [
+    "study_guide"
+   ],
+   "en": [
+    "\\b(study guide|primer|revision|revise|cheat ?sheet|flash ?cards?|quiz|ccna|study|exam prep)\\b"
+   ],
+   "ar": [
+    "(مذاكرة|ذاكر|ملخص|مراجعة|كويز|امتحان|اختبار)"
+   ]
+  },
+  "knowledge": {
+   "tools": [
+    "search_my_files"
+   ],
+   "en": [
+    "\\b(lectures?|lec ?\\d+|my (notes|files|pdfs?|folders?|labs?|courses?|slides)|course (notes|material)|week \\d+|session \\d+|chapter \\d+|syllabus|textbook|ccy ?\\d{4})\\b",
+    "\\b(according to|in) (my|the) (notes|lecture|slides|files|folder)\\b",
+    "\\blab \\d+\\b",
+    "\\bmy (\\w+ ){1,2}notes\\b",
+    "\\b(dr|prof|professor|eng|doctor)\\.? \\w+ (say|said|says|explain(ed)?|mention(ed)?|cover(ed)?|teach|taught)\\b"
+   ],
+   "ar": [
+    "(محاضرة|المحاضرة|محاضرات|ملاحظاتي|ملفاتي|الملازم|السلايدات|اللاب|شرح الدكتور)"
+   ]
+  },
+  "past_chats": {
+   "tools": [
+    "search_past_chats"
+   ],
+   "en": [
+    "\\b(last time|earlier|previous(ly)? (chat|conversation|session)|we (talked|discussed|spoke)|you (told|said|suggested)|did we|remember when|what did (i|we) (say|ask|decide)|yesterday we)\\b"
+   ],
+   "ar": [
+    "(المرة اللي فاتت|المرة الماضية|اتكلمنا|قلتلك|قولتلك|قلتلي)"
+   ]
+  },
+  "memory": {
+   "tools": [
+    "memory"
+   ],
+   "en": [
+    "\\b(remember (that|this|my)|don'?t forget|note that|keep in mind|from now on|always (use|answer|reply|call)|never (use|answer|reply|call)|forget (that|what)|my (name|preference|setup) is|i prefer)\\b"
+   ],
+   "ar": [
+    "(افتكر|متنساش|اوعى تنسى|من دلوقتي|من الآن|انا بفضل|أنا بفضل)"
+   ]
+  },
+  "project": {
+   "tools": [
+    "project",
+    "update_plan"
+   ],
+   "en": [
+    "\\b(project|PROJECT\\.md|mentor|step by step|guide me|walk me through|build .{0,40} with me|help me build)\\b"
+   ],
+   "ar": [
+    "(مشروع|المشروع|خطوة بخطوة|نبني|هنبني|ساعدني اعمل)"
+   ]
+  },
+  "plan": {
+   "tools": [
+    "update_plan"
+   ],
+   "en": [
+    "\\b(and then|then|after that|and (add|put|send|create|make|save|reply)|for each|every one|first .{0,60} then|plan|checklist|steps?)\\b",
+    "\\b(in order(?! to)|one by one|in sequence)\\b"
+   ],
+   "ar": [
+    "(ثم|وبعدين|وبعد كده|وضيف|وابعت|بعد كده|خطوات|خطة|بالترتيب|واحدة واحدة|واحد واحد)"
+   ]
+  },
+  "code_tests": {
+   "tools": [
+    "test_code"
+   ],
+   "en": [
+    "\\b(run|test|debug|fix)\\b.{0,40}\\b(my |the |this )?(script|code|program|file|bug|error)s?\\b",
+    "\\b\\w+\\.pyw?\\b|\\btraceback\\b|\\bexception\\b|\\bsyntax ?error\\b|doesn'?t work|not working|\\bcrash(es|ed)?\\b|\\bpytest\\b|\\bunit tests?\\b|\\bbug\\b"
+   ],
+   "ar": [
+    "(شغل(ي)? (الكود|السكريبت|البرنامج)|الكود|السكريبت|مش شغال|ايرور|إيرور|خطأ)"
+   ]
+  },
+  "screen": {
+   "tools": [
+    "take_screenshot"
+   ],
+   "en": [
+    "\\b(screenshot|screen ?shot|my screen|on (my |the )?screen|what i see|look at (my )?screen|this window|pop-?up|dialog)\\b"
+   ],
+   "ar": [
+    "(الشاشة|سكرين|لقطة|اللي قدامي|شاشتي)"
+   ]
+  },
+  "lab": {
+   "tools": [
+    "lab_add_finding"
+   ],
+   "en": [
+    "\\b(findings?|engagement|vulnerabilit(y|ies)|pentest|penetration test|exploit|severity|cvss|nmap results?)\\b|\\blab\\b"
+   ],
+   "ar": [
+    "(ثغرة|ثغرات|اختبار اختراق|الاختراق|نتيجة الفحص)"
+   ]
+  },
+  "skills": {
+   "tools": [
+    "save_skill"
+   ],
+   "en": [
+    "\\bskills?\\b|\\breusable (procedure|recipe)\\b|\\bremember how to\\b"
+   ],
+   "ar": [
+    "(مهارة|سكيل|احفظ الخطوات)"
+   ]
+  },
+  "downloads": {
+   "tools": [
+    "get_repo",
+    "download_file"
+   ],
+   "en": [
+    "\\brepos?\\b|repositor|github(\\.com)?|git clone|\\bclone\\b|download|\\.zip\\b|dataset|installer|get the code|\\binstall\\b|source code"
+   ],
+   "ar": [
+    "(نزّل|نزل|نزلي|حمّل|حمل|حملي|تنزيل|تحميل|ريبو)"
+   ]
+  },
+  "disk": {
+   "tools": [
+    "disk_report"
+   ],
+   "en": [
+    "\\b(disk space|storage|free space|(drive|disk|hard ?drive|c:) (is )?(full|almost full|low)|what'?s (taking|using|eating) (up )?(the )?(space|disk)|biggest (files|folders)|clean ?up (my )?(disk|drive|laptop|pc)|space (left|used)|c: ?drive)\\b|taking (up )?(the )?(space|most space)"
+   ],
+   "ar": [
+    "(المساحة|مساحة|الهارد|الديسك|مليان|واخد مساحة|فاضل)"
+   ]
+  }
+ }
+}

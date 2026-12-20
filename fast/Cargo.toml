@@ -1,0 +1,12 @@
+[package]
+name = "jarvis-fast"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-only"
+
+[lib]
+name = "jarvis_fast"
+crate-type = ["cdylib"]
+
+[dependencies]
+pyo3 = { version = "=0.24.2", features = ["abi3-py312", "extension-module"] }

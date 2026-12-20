@@ -1,0 +1,7 @@
+# Jarvis Studio: everything setup.bat installs (about 90 MB with the voice)
+piper-tts       # reads answers aloud (GPL-3.0, imported by core/tts.py)
+pillow          # screenshots and images
+pypdf           # reading PDFs
+python-docx     # Word files: reading and making
+python-pptx     # PowerPoint: reading and making
+openpyxl        # Excel: reading and making

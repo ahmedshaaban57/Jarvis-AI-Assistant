@@ -1,0 +1,408 @@
+<title>Jarvis Feature Map</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: summary tiles, sticky filter bar, then grouped use-case rows; roadmap timeline and two lists below. */
+:root{
+  --bg:#f3f5f7; --surface:#ffffff; --surface-2:#e9edf1; --line:#d6dce3;
+  --fg:#141a21; --fg-2:#56606d; --fg-3:#87909c;
+  --accent:#0f6f8f; --accent-soft:#e2f1f6;
+  --loc:#1d7a45; --loc-bg:#e3f4ea;
+  --hyb:#2457b3; --hyb-bg:#e6eefb;
+  --cld:#9a5a12; --cld-bg:#fbefdf;
+  --disp:'Space Grotesk','IBM Plex Sans',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e1216; --surface:#151b21; --surface-2:#1c242c; --line:#28323c;
+  --fg:#e6ebf0; --fg-2:#a3adb9; --fg-3:#737e8b;
+  --accent:#5cc2e0; --accent-soft:#12262e;
+  --loc:#5ccf8c; --loc-bg:#122a1d;
+  --hyb:#7eaaf2; --hyb-bg:#152034;
+  --cld:#e5a95a; --cld-bg:#2b2014;
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0e1216; --surface:#151b21; --surface-2:#1c242c; --line:#28323c;
+  --fg:#e6ebf0; --fg-2:#a3adb9; --fg-3:#737e8b;
+  --accent:#5cc2e0; --accent-soft:#12262e;
+  --loc:#5ccf8c; --loc-bg:#122a1d;
+  --hyb:#7eaaf2; --hyb-bg:#152034;
+  --cld:#e5a95a; --cld-bg:#2b2014;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--surface)}
+.wrap{max-width:920px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+header.intro .wrap{padding-block:28px 18px}
+.eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:0 0 6px}
+h1{font-family:var(--disp);font-size:32px;font-weight:700;letter-spacing:-.025em;margin:0 0 8px;text-wrap:balance}
+.lede{color:var(--fg-2);max-width:62ch;margin:0}
+
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:20px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;border-top:4px solid var(--c)}
+.tile .n{font-family:var(--disp);font-size:30px;font-weight:700;line-height:1;color:var(--c);font-variant-numeric:tabular-nums}
+.tile .l{font-weight:600;margin-top:6px;font-size:14px}
+.tile .s{font-size:12.5px;color:var(--fg-2);margin-top:2px}
+
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-block:1px solid var(--line)}
+.bar .wrap{padding-block:9px;display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.bar .lab{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--fg-3);margin-right:4px}
+.f{appearance:none;font-family:var(--body);font-size:13px;font-weight:600;padding:6px 12px;border-radius:20px;border:1px solid var(--line);background:var(--bg);color:var(--fg-2);cursor:pointer}
+.f:hover{color:var(--fg)}
+.f[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.f:focus-visible,.themebtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.themebtn{margin-left:auto;appearance:none;border:1px solid var(--line);background:var(--bg);color:var(--fg-2);border-radius:20px;padding:5px 11px;cursor:pointer;font-size:14px}
+
+main .wrap{padding-block:22px 40px}
+section.grp{margin-bottom:26px}
+section.grp > h2{font-family:var(--disp);font-size:19px;font-weight:700;margin:0 0 10px;letter-spacing:-.01em}
+.rows{display:grid;gap:8px}
+.row{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:13px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;border-left:4px solid var(--vc)}
+.row .use{font-weight:600;font-size:15px;min-width:0}
+.row .meta{display:flex;gap:6px;align-items:flex-start;flex-wrap:wrap;justify-content:flex-end}
+.row .body{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 18px;font-size:13.5px;color:var(--fg-2)}
+.row .body b{display:block;font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--fg-3);margin-bottom:1px}
+.row .body > div{min-width:0}
+.row .note{grid-column:1/-1;font-size:12.5px;color:var(--fg-3);border-top:1px dashed var(--line);padding-top:6px;margin-top:2px}
+.chip{font-family:var(--disp);font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:3px 9px;border-radius:20px;white-space:nowrap}
+.chip.loc{background:var(--loc-bg);color:var(--loc)}
+.chip.hyb{background:var(--hyb-bg);color:var(--hyb)}
+.chip.cld{background:var(--cld-bg);color:var(--cld)}
+.chip.stg{background:var(--surface-2);color:var(--fg-2);font-family:var(--mono);font-weight:500;text-transform:none;letter-spacing:0}
+.row.loc{--vc:var(--loc)} .row.hyb{--vc:var(--hyb)} .row.cld{--vc:var(--cld)}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:22px}
+.panel h2{font-family:var(--disp);font-size:19px;font-weight:700;margin:0 0 4px}
+.panel > p.sub{color:var(--fg-2);margin:0 0 14px;font-size:14px}
+.habits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.habit{background:var(--bg);border-radius:10px;padding:12px 14px;min-width:0}
+.habit h3{font-family:var(--disp);font-size:15px;margin:0 0 3px}
+.habit p{margin:0;font-size:13.5px;color:var(--fg-2)}
+.habit code,.stage code{font-family:var(--mono);font-size:12px;background:var(--surface-2);padding:1px 5px;border-radius:4px}
+
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:22px}
+.two .panel{margin:0}
+.list{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.list li{font-size:14px;padding-left:16px;position:relative}
+.list li::before{content:"";position:absolute;left:0;top:.62em;width:7px;height:7px;border-radius:2px;background:var(--dot)}
+.list.win{--dot:var(--loc)} .list.keep{--dot:var(--cld)}
+.list li span{display:block;color:var(--fg-2);font-size:13px}
+
+.road{display:grid;gap:0;position:relative}
+.stage{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:4px 14px;padding:12px 0;border-top:1px solid var(--line);align-items:start}
+.stage:first-child{border-top:0}
+.stage .num{font-family:var(--disp);font-size:22px;font-weight:700;color:var(--fg-3);line-height:1.1}
+.stage.done .num{color:var(--loc)}
+.stage h3{font-family:var(--disp);font-size:15.5px;margin:0}
+.stage p{margin:2px 0 0;font-size:13.5px;color:var(--fg-2)}
+.stage .dl{font-family:var(--mono);font-size:11.5px;color:var(--fg-2);white-space:nowrap;text-align:right}
+.stage .dl em{display:block;font-style:normal;color:var(--loc);font-weight:500}
+
+.foot{font-size:12.5px;color:var(--fg-3);margin-top:8px}
+.empty{color:var(--fg-3);text-align:center;padding:24px}
+
+@media (max-width:640px){
+  h1{font-size:26px}
+  .tiles{grid-template-columns:1fr}
+  .row{grid-template-columns:1fr}
+  .row .meta{justify-content:flex-start}
+  .row .body{grid-template-columns:1fr}
+  .habits,.two{grid-template-columns:1fr}
+  .stage{grid-template-columns:40px minmax(0,1fr)}
+  .stage .dl{grid-column:2;text-align:left}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<header class="intro">
+  <div class="wrap">
+    <p class="eyebrow">Your local assistant &middot; qwen3.5:9b &middot; RTX 5050 8GB</p>
+    <h1>What Jarvis can take off Claude</h1>
+    <p class="lede">Every kind of job you have brought to Claude, mapped to what your own Jarvis can do with it. Jarvis takes the small, repetitive and private work. Claude keeps the big, accurate, polished work, and Jarvis shrinks what you send it.</p>
+    <div class="tiles" id="tiles"></div>
+  </div>
+</header>
+
+<div class="bar">
+  <div class="wrap" id="filters">
+    <span class="lab">Show</span>
+    <button class="f" type="button" data-v="all" aria-pressed="true">Everything</button>
+    <button class="f" type="button" data-v="loc" aria-pressed="false">Jarvis takes it</button>
+    <button class="f" type="button" data-v="hyb" aria-pressed="false">Split, saves Claude</button>
+    <button class="f" type="button" data-v="cld" aria-pressed="false">Keep on Claude</button>
+    <button class="themebtn" id="theme" type="button" aria-label="Switch light and dark">&#9681;</button>
+  </div>
+</div>
+
+<main><div class="wrap">
+  <div id="groups"></div>
+
+  <div class="panel">
+    <h2>Six habits that save Claude usage</h2>
+    <p class="sub">Most of the saving comes from how you work, not from Jarvis replacing Claude outright.</p>
+    <div class="habits">
+      <div class="habit"><h3>Shrink before you send</h3><p>Slide decks, nmap output, logs and long PDFs get condensed by Jarvis on your laptop first. Claude gets a short outline instead of the raw dump, which costs far less.</p></div>
+      <div class="habit"><h3>Follow-ups stay local</h3><p>Claude writes a study guide once. You save it into Jarvis's knowledge folder, and the next twenty questions about it go to Jarvis.</p></div>
+      <div class="habit"><h3>Jarvis first for small things</h3><p>An error message, a reworded email, "what does this line do". Ask Jarvis. Escalate to Claude only if it fails twice.</p></div>
+      <div class="habit"><h3>Bulk work is local</h3><p>Sorting 200 channel posts, writing 50 flashcards, cleaning a list. Repetitive volume is exactly what burns usage limits, and a 9B model handles it well.</p></div>
+      <div class="habit"><h3>Hand off clean</h3><p>Say <code>prep this for Claude</code> and Jarvis turns a messy Arabic voice note into a short English brief on your clipboard. Claude gets it right first time, with no clarifying round trip.</p></div>
+      <div class="habit"><h3>A free middle tier, if you want it</h3><p>Some hard jobs can go to the Gemini free tier instead of Claude. Google uses free-tier content to improve its products, so nothing private goes there.</p></div>
+    </div>
+  </div>
+
+  <div class="two">
+    <div class="panel">
+      <h2>Where Jarvis beats Claude</h2>
+      <ul class="list win">
+        <li>Offline<span>Uses none of your internet data once installed.</span></li>
+        <li>No usage limit<span>Ask it a thousand things a day. No reset timer.</span></li>
+        <li>Private<span>Engagement findings, business prices and logs never leave your laptop.</span></li>
+        <li>Voice and always on<span>No tab to open. Say its name.</span></li>
+        <li>Touches your laptop<span>Opens apps, reads files, sees your screen. Claude can't from here.</span></li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h2>What stays on Claude</h2>
+      <ul class="list keep">
+        <li>Research across live sources<span>Prices, trips, anything current that needs checking against several sites.</span></li>
+        <li>Polished deliverables<span>Interactive pages, designed Word and PDF files, slide decks.</span></li>
+        <li>Multi-file code and architecture<span>Your project builds, the malware pipeline, NeuralShell's design.</span></li>
+        <li>Learning new theory<span>A 9B model gets subtle details wrong. Learn from Claude, revise with Jarvis.</span></li>
+        <li>Long documents end to end<span>Jarvis sees about 25 pages at once. It searches big files, it can't read them whole.</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>The build, stage by stage</h2>
+    <p class="sub">Each stage works on its own. Download sizes are approximate and include everything that stage adds.</p>
+    <div class="road" id="road"></div>
+    <p class="foot">Everything except the language model runs on your CPU, so the 8GB GPU stays free for shosho. A second 16GB RAM stick makes stages 6 to 9 noticeably smoother.</p>
+  </div>
+</div></main>
+
+<script>
+const ROWS = [
+  // ---- Study ----
+  {g:"Study and courses", v:"hyb", st:6,
+   use:"Turning lecture decks into study guides",
+   j:"Pulls the text out of each deck and condenses it into an outline on your laptop. Answers your follow-up questions from the finished guide.",
+   c:"Writes the guide itself, with the theory and the on-the-wire depth.",
+   note:"CTI, Ethical Hacking, Blockchain, Cyber-Physical, Cybersecurity Craft. Saving: Claude reads a short outline, not a full slide PDF."},
+  {g:"Study and courses", v:"hyb", st:6,
+   use:"Protocol deep-dives (TLS, IPsec, SSH, Zero Trust)",
+   j:"Answers questions from deep-dives Claude already wrote, once they are in its knowledge folder.",
+   c:"The deep-dive. Accuracy matters and a 9B model gets protocol details subtly wrong.",
+   note:"Never learn a new protocol from Jarvis alone."},
+  {g:"Study and courses", v:"loc", st:7,
+   use:"Self-testing with past quiz papers",
+   j:"Loads your past papers and notes, asks you questions out loud, marks your answers and keeps a list of the topics you miss.",
+   c:"Only if you want an explanation of why an answer is wrong and Jarvis's explanation doesn't land.",
+   note:"Blockchain past quizzes, and any course with old papers."},
+  {g:"Study and courses", v:"loc", st:7,
+   use:"Flashcards and last-minute revision",
+   j:"Makes flashcards from a guide and drills you by voice the night before.",
+   c:"Not needed.",
+   note:""},
+  {g:"Study and courses", v:"loc", st:6,
+   use:"FIBA rulebook study",
+   j:"The rulebook goes into its knowledge folder. Ask a rule by voice and it answers with the article number.",
+   c:"Not needed for lookups.",
+   note:"This is also a working prototype of your referee AI agent idea."},
+  {g:"Study and courses", v:"loc", st:7,
+   use:"German A1: articles and cases",
+   j:"Spoken drills: “der, die or das: Tisch?” It corrects you and can pronounce the word with a German voice.",
+   c:"Grammar explanations you want to be sure of.",
+   note:"Optional German voice is about 60MB."},
+  {g:"Study and courses", v:"cld", st:null,
+   use:"Learning primers (interactive page plus Word file)",
+   j:"Can answer questions about a primer once it is saved in its knowledge folder.",
+   c:"Building the primer. Jarvis can't make polished interactive pages.",
+   note:""},
+
+  // ---- Building ----
+  {g:"Building and code", v:"hyb", st:1,
+   use:"Blue-team projects: study guides with complete code",
+   j:"Explains a line of the code, an error message, or a log line while you run the project. Works today in Stage 1: paste it in.",
+   c:"Writing each guide and its complete, tested code.",
+   note:"Saving: most debugging round trips stay local."},
+  {g:"Building and code", v:"hyb", st:1,
+   use:"Malware analysis pipeline (block 7 onward)",
+   j:"Explains tracebacks and the JSON that VirusTotal and the other APIs send back.",
+   c:"Building each block.",
+   note:""},
+  {g:"Building and code", v:"loc", st:1,
+   use:"“What does this error mean?”",
+   j:"First stop for any error or pasted snippet.",
+   c:"Only after Jarvis fails twice.",
+   note:"Works in Stage 1 right now."},
+  {g:"Building and code", v:"hyb", st:null,
+   use:"NeuralShell, your AI SSH honeypot",
+   j:"The same local model can play the fake shell. Prototype the honeypot's brain on your laptop, offline and free.",
+   c:"Literature review, SRS, SDD and the architecture.",
+   note:"A real honeypot shouldn't send attacker sessions to a cloud API anyway, so a local model is the right design."},
+  {g:"Building and code", v:"cld", st:null,
+   use:"Web apps (wellness suite, translation chat app)",
+   j:"Explains pieces of the code once it exists.",
+   c:"Design, architecture and multi-file builds.",
+   note:""},
+  {g:"Building and code", v:"cld", st:null,
+   use:"BAS platform design",
+   j:"Nothing useful yet.",
+   c:"The architecture of an ATT&CK emulation platform is a big-model job.",
+   note:""},
+
+  // ---- Writing ----
+  {g:"Reports and documents", v:"hyb", st:9,
+   use:"Technical reports and research papers",
+   j:"Turns raw tool output (nmap, gobuster, fls, mactime) into clean findings paragraphs on your laptop.",
+   c:"Structuring and polishing the final report.",
+   note:"Project 24 red-team engagement, Ship Your Own Coin, forensics write-ups. Saving: raw tool output is huge, so never paste it into Claude. Engagement data also stays private."},
+  {g:"Reports and documents", v:"hyb", st:9,
+   use:"Word documents",
+   j:"“Save that as Word.” It writes a plain .docx into a folder you choose.",
+   c:"Designed documents with real layout.",
+   note:""},
+  {g:"Reports and documents", v:"cld", st:null,
+   use:"Presentations",
+   j:"Can draft speaker notes.",
+   c:"The deck itself, like your Session 12 pre-sales pitch.",
+   note:""},
+  {g:"Reports and documents", v:"loc", st:1,
+   use:"Rewording, shortening, translating a message",
+   j:"Rewrites, shortens, translates Arabic to English. Works in Stage 1 today.",
+   c:"Not needed.",
+   note:""},
+
+  // ---- Research ----
+  {g:"Research", v:"cld", st:null,
+   use:"Price hunting and comparisons",
+   j:"Can do one quick search. Can't compare stores or verify offers.",
+   c:"The whole job, like the laptop search.",
+   note:""},
+  {g:"Research", v:"cld", st:null,
+   use:"Trips, visas, flights",
+   j:"Nothing reliable.",
+   c:"Current information where a mistake costs money.",
+   note:""},
+  {g:"Research", v:"cld", st:null,
+   use:"Benchmarks and tech comparisons",
+   j:"Will state numbers confidently and get them wrong.",
+   c:"The comparison, with sources.",
+   note:""},
+  {g:"Research", v:"loc", st:4,
+   use:"A single quick lookup",
+   j:"Weather, a definition, one fact. Searches the web and tells you which page it used.",
+   c:"Not needed.",
+   note:"Needs the web search tool from Stage 4."},
+
+  // ---- Life ----
+  {g:"Life and business", v:"hyb", st:9,
+   use:"Spare-parts business",
+   j:"Say a price you heard in the market, in Arabic, and it adds a row to a prices spreadsheet in your business folder.",
+   c:"Strategy, planning and supplier decisions.",
+   note:"Whisper is less accurate on Egyptian dialect than on standard Arabic. Check the rows."},
+  {g:"Life and business", v:"hyb", st:9,
+   use:"Fitness and macros",
+   j:"Log meals by voice and get a running daily total against your targets.",
+   c:"Program design, plateaus, the corrective work.",
+   note:"Nutrition figures from the model are estimates."},
+  {g:"Life and business", v:"loc", st:8,
+   use:"Referee match schedule",
+   j:"“I have a match tomorrow at six.” It reminds you, and warns you if it clashes with a lecture in your timetable.",
+   c:"Not needed.",
+   note:"Built for last-minute assignments."},
+  {g:"Life and business", v:"hyb", st:1,
+   use:"Everyday talk and advice",
+   j:"Casual conversation and small decisions.",
+   c:"Anything high-stakes.",
+   note:""},
+
+  // ---- Workflows ----
+  {g:"Workflows and your laptop", v:"loc", st:9,
+   use:"Channel inbox: sorting WhatsApp and Telegram posts",
+   j:"Sorts posts by topic, drops duplicates and flags outdated ones, then writes a spreadsheet or pushes them into Notion.",
+   c:"Not needed.",
+   note:"WhatsApp has no official way to read channels automatically, so you paste or export posts in batches. Bulk sorting is exactly the repetitive volume that burns Claude usage."},
+  {g:"Workflows and your laptop", v:"loc", st:6,
+   use:"Questions about your own laptop",
+   j:"Load the Windows course PDF and the Maximize Word guide. Ask “how do I switch to Ultimate mode?” by voice.",
+   c:"Not needed for anything those two guides already cover.",
+   note:""},
+  {g:"Workflows and your laptop", v:"loc", st:4,
+   use:"Controlling the laptop",
+   j:"Open apps, find files, read your clipboard, describe what's on your screen, set timers.",
+   c:"Claude can't do this from here.",
+   note:""}
+];
+
+const STAGES = [
+  {n:1, done:true, h:"Type in, it speaks", p:"Ollama, a spoken-style personality, sentence-by-sentence voice.", dl:"~80MB"},
+  {n:2, h:"Push a key and speak", p:"Whisper on the CPU, Arabic and English. Starts with the small model; move to large-v3-turbo if Arabic accuracy is poor.", dl:"~0.6GB"},
+  {n:3, h:"“Hey Jarvis”", p:"Always listening for its name. openWakeWord ships a ready-made hey_jarvis model.", dl:"< 50MB"},
+  {n:4, h:"Tools", p:"Open apps, files in a safe folder, clipboard, screen description, web search (DuckDuckGo, no key), timers.", dl:"< 50MB"},
+  {n:5, h:"Memory", p:"Facts about you in a file it reads at start-up and adds to. You can open and edit it.", dl:"none"},
+  {n:6, h:"Knowledge folder", p:"Course decks, FIBA rulebook, past papers, the guides Claude wrote you. It searches them and cites the file.", dl:"~0.1–0.3GB"},
+  {n:7, h:"Modes", p:"Study and quiz, Lab, Referee, German, Business. One word switches its behaviour.", dl:"none, +60MB German voice"},
+  {n:8, h:"It speaks first", p:"Match reminders, lecture clashes, battery warnings.", dl:"none"},
+  {n:9, h:"Workflows and Claude handoff", p:"Channel-post sorter, tool-output summariser, Word export, price logger, and <code>prep this for Claude</code>.", dl:"< 20MB"}
+];
+
+const LABEL = {loc:"Jarvis takes it", hyb:"Split, saves Claude", cld:"Keep on Claude"};
+const COLOR = {loc:"var(--loc)", hyb:"var(--hyb)", cld:"var(--cld)"};
+const SUB = {
+  loc:"Moves off Claude completely",
+  hyb:"Jarvis does the bulk, Claude finishes",
+  cld:"Claude stays the right tool"
+};
+
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}}
+
+// tiles
+const counts = {loc:0,hyb:0,cld:0};
+ROWS.forEach(r=>counts[r.v]++);
+document.getElementById("tiles").innerHTML = ["loc","hyb","cld"].map(k=>
+  `<div class="tile" style="--c:${COLOR[k]}"><div class="n">${counts[k]}</div><div class="l">${LABEL[k]}</div><div class="s">${SUB[k]}</div></div>`
+).join("");
+
+// roadmap
+document.getElementById("road").innerHTML = STAGES.map(s=>
+  `<div class="stage${s.done?" done":""}"><div class="num">${s.n}</div><div><h3>${s.h}</h3><p>${s.p}</p></div><div class="dl">${s.done?"<em>built</em>":""}${s.dl}</div></div>`
+).join("");
+
+// rows
+let filter = store("jfm-filter") || "all";
+function render(){
+  const groups = {};
+  ROWS.filter(r=>filter==="all"||r.v===filter).forEach(r=>{(groups[r.g]=groups[r.g]||[]).push(r);});
+  const order = ["Study and courses","Building and code","Reports and documents","Research","Life and business","Workflows and your laptop"];
+  let html = "";
+  order.forEach(g=>{
+    if(!groups[g]) return;
+    html += `<section class="grp"><h2>${g}</h2><div class="rows">` + groups[g].map(r=>`
+      <div class="row ${r.v}">
+        <div class="use">${r.use}</div>
+        <div class="meta">${r.st?`<span class="chip stg">Stage ${r.st}</span>`:""}<span class="chip ${r.v}">${LABEL[r.v]}</span></div>
+        <div class="body"><div><b>Jarvis</b>${r.j}</div><div><b>Claude</b>${r.c}</div></div>
+        ${r.note?`<div class="note">${r.note}</div>`:""}
+      </div>`).join("") + `</div></section>`;
+  });
+  document.getElementById("groups").innerHTML = html || `<p class="empty">Nothing in this view.</p>`;
+  document.querySelectorAll(".f").forEach(b=>b.setAttribute("aria-pressed", b.dataset.v===filter?"true":"false"));
+}
+document.querySelectorAll(".f").forEach(b=>b.addEventListener("click",()=>{filter=b.dataset.v;store("jfm-filter",filter);render();}));
+render();
+
+// theme
+document.getElementById("theme").addEventListener("click",()=>{
+  const r=document.documentElement, cur=r.getAttribute("data-theme");
+  const dark=window.matchMedia("(prefers-color-scheme: dark)").matches;
+  const next=cur?(cur==="dark"?"light":"dark"):(dark?"light":"dark");
+  r.setAttribute("data-theme",next); store("jfm-theme",next);
+});
+try{const t=store("jfm-theme"); if(t) document.documentElement.setAttribute("data-theme",t);}catch(e){}
+</script>

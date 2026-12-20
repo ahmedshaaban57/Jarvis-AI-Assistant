@@ -1,0 +1,41 @@
+{
+  "_help": "MCP servers add tools to Jarvis. Set enabled to true, restart Jarvis, and the server's tools show in the sidebar. Tools from servers that aren't trusted ask before every use. Examples need uv (winget install astral-sh.uv) or Node.js.",
+  "servers": {
+    "context7": {
+      "_what": "Up-to-date library documentation when Jarvis writes code. Needs Node.js.",
+      "command": "npx",
+      "args": ["-y", "@upstash/context7-mcp"],
+      "enabled": false,
+      "trusted": false
+    },
+    "openalex": {
+      "_what": "Find public paper metadata using Jarvis's Python. Uses the network only for searches.",
+      "command": "{python}",
+      "args": ["-B", "-m", "core.papers_mcp"],
+      "tools": ["search"],
+      "enabled": false,
+      "trusted": false
+    },
+    "fetch": {
+      "_what": "Reads web pages as clean Markdown. Needs uv.",
+      "command": "uvx",
+      "args": ["mcp-server-fetch"],
+      "enabled": false,
+      "trusted": false
+    },
+    "git": {
+      "_what": "Reads git history and diffs of a repository. Needs uv.",
+      "command": "uvx",
+      "args": ["mcp-server-git", "--repository", "C:\\AI\\jarvis"],
+      "enabled": false,
+      "trusted": false
+    },
+    "filesystem": {
+      "_what": "Reads and writes files in the folder you list. Needs Node.js.",
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "C:\\Users\\YOUR-NAME\\Documents"],
+      "enabled": false,
+      "trusted": false
+    }
+  }
+}

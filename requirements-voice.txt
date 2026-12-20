@@ -1,0 +1,6 @@
+# Optional: talking to Jarvis (setup-voice.bat installs these)
+faster-whisper  # speech to text, MIT
+numpy
+openwakeword    # "Hey Jarvis" wake word, Apache-2.0 (its pretrained models are CC BY-NC-SA 4.0)
+sounddevice     # microphone access for the wake word
+# kokoro-onnx   # natural voices; /voice george installs it and its 120 MB of voice files
