@@ -97,6 +97,12 @@ def find(text, lessons=False):
             continue
         if lessons and not PASSWORDISH.search(m.group(1)):
             continue
+        # Lesson text talks about passwords ("password storage", "passwords if..."): there a plain word after the
+        # label counts only after "is", "=" or ":"; a value with digits always counts. Teacher Mode lost a hashing
+        # lesson to "password storage" (23 Dec).
+        if (lessons and not re.search(r"\d", value)
+                and not re.search(r"(?i)\b(?:is|was)\b|[:=]|->|\u0647\u0648|\u0647\u064a", m.group(2))):
+            continue
         found.append((m.group(1).lower(), value))
     return found
 

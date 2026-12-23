@@ -89,10 +89,15 @@ def _open_chat(base, payload, timeout):
 KEEP_ALIVE = "30m"        # how long Ollama keeps a model in the GPU after a request; set from config.json
 
 
+# Extra Ollama options for every chat model, set by server.py: {"num_gpu": 99} keeps the whole model on the
+# graphics card (all_on_gpu). Without it, a model that loads right after another one is split onto the CPU.
+GPU_OPTIONS = {}
+
+
 def chat_stream(base, model, messages, tools=None, think=False, ctx=16384, timeout=900, keep_alive=None,
                 *, schema=None):
     payload = {"model": model, "messages": messages, "stream": True, "think": bool(think) and schema is None,
-               "options": {"num_ctx": _fit(messages, tools, ctx)}, "keep_alive": keep_alive or KEEP_ALIVE}
+               "options": {"num_ctx": _fit(messages, tools, ctx), **GPU_OPTIONS}, "keep_alive": keep_alive or KEEP_ALIVE}
     if schema is not None:
         payload["format"] = schema
     # Test runs only: vary sampling so repeated benchmark runs are independent (unset = model defaults).
@@ -174,6 +179,58 @@ def ask(base, model, prompt, system="", think=False, ctx=16384, *, schema=None, 
             parts.append(value)
     return "".join(parts)
 
+
+def _same_model(a, b):
+    a, b = (a or "").removesuffix(":latest"), (b or "").removesuffix(":latest")
+    return bool(a) and a == b
+
+
+def _runner_alive():
+    """True while one of Ollama's model runner processes is still running (Windows only; elsewhere False)."""
+    if os.name != "nt":
+        return False
+    import subprocess
+    try:
+        out = subprocess.run(["tasklist", "/FI", "IMAGENAME eq llama-server.exe", "/NH"], capture_output=True,
+                             text=True, timeout=5, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).stdout
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return "llama-server" in out.lower()
+
+
+def make_room(base, model, wait=10.0, opener=None, sleep=None, alive=None):
+    """Unloads every other model from the graphics card before `model` loads, and waits until they are gone.
+    When Ollama swaps models itself, it measures free memory before the old model has let go of it, so the
+    new one loads partly onto the processor at half speed and stays that way (22 Dec: shosho went from
+    56 to 22 words-pieces a second after one question to the small model). Best effort: returns the names
+    it unloaded, and [] when Ollama can't be reached."""
+    import time
+    opener = opener or urllib.request.urlopen
+    sleep = sleep or time.sleep
+    runner_alive = alive or _runner_alive
+    def running():
+        with opener(base.rstrip("/") + "/api/ps", timeout=5) as r:
+            return [m.get("name") or m.get("model") or "" for m in json.loads(r.read()).get("models", [])]
+
+    try:
+        others = [name for name in running() if name and not _same_model(name, model)]
+        for name in others:
+            req = urllib.request.Request(base.rstrip("/") + "/api/generate",
+                                         data=json.dumps({"model": name, "keep_alive": 0}).encode(),
+                                         headers={"Content-Type": "application/json"})
+            opener(req, timeout=10).close()
+        waited = 0.0
+        while others and waited < wait and any(n in others for n in running()):
+            sleep(0.5)
+            waited += 0.5
+        # Ollama counts the old runner's memory as used until its process has exited (about 5 s after the
+        # unload on this laptop), even though the card already shows the memory free.
+        while others and waited < wait + 8 and runner_alive():
+            sleep(0.5)
+            waited += 0.5
+        return others
+    except (OSError, ValueError):
+        return []
 
 def tool(name, description, properties=None, required=None):
     """Builds one tool definition in the format Ollama expects."""

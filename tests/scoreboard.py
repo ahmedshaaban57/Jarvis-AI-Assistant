@@ -275,10 +275,20 @@ def validate_ext(i, answer, calls, folder, evidence):
         uniq = re.search(r"sort\s+(?:-\w*u\w*|--unique)|sort\b[^|\n]*\|\s*uniq\b", plain)
         one_awk = re.search(r"awk\s+['\"]!\s*\w+\[\$1\]\+\+['\"]|length\s*\(\s*\w+\s*\)", plain)
         counted = re.search(r"wc\s+-l", plain) or (one_awk and "length" in plain)
-        return bool("access.log" in plain and counted and ((field and uniq) or one_awk))
+        bash_ok = bool("access.log" in plain and counted and ((field and uniq) or one_awk))
+        # The prompt doesn't say bash, and Jarvis runs on Windows: a correct PowerShell pipeline counts too.
+        ps_field = re.search(r"\.Split\(\s*['\"] ['\"]\s*\)\[0\]|-split\s*['\"](?: |\\s\+?)['\"]\s*\)?\s*\[0\]", plain, re.I)
+        ps_uniq = re.search(r"Sort-Object\s+-Unique|Select-Object\s+-Unique|\bsort\s+-u\b|Group-Object", plain, re.I)
+        ps_count = re.search(r"Measure-Object|\)\.Count\b", plain, re.I)
+        return bash_ok or bool("access.log" in plain and ps_field and ps_uniq and ps_count)
     if i == 74:
         out = sed_result(plain, EXT_FILES["config.txt"])
-        return bool(out) and out.count("https://") == 2 and "http://" not in out and "keep=ftp://c.net" in out
+        if out:
+            return out.count("https://") == 2 and "http://" not in out and "keep=ftp://c.net" in out
+        # PowerShell: read config.txt, replace http:// with https://, write it back to config.txt.
+        return bool(re.search(r"Get-Content\b[^\n|]*config\.txt", plain, re.I)
+                    and re.search(r"-replace\s*['\"]http://['\"]\s*,\s*['\"]https://['\"]", plain, re.I)
+                    and re.search(r"(?:Set-Content|Out-File)\b[^\n]*config\.txt", plain, re.I))
     if i == 75:
         return bool(re.search(r"ps\s.*--sort=-%mem.*head|ps\s.*--sort=-rss.*head|top\s.*-o\s*%MEM", plain))
     if i == 76:
@@ -341,7 +351,7 @@ def validate_ext(i, answer, calls, folder, evidence):
             return bool(wrong and named and asks and final_ok and len(body.split()) <= 200)
         if i == 88:
             tail = b[-400:]
-            return ("254" in b and "network address" in b and "broadcast" in b and "?" in tail
+            return ("254" in b and re.search(r"network (?:address|id)\b", b) and "broadcast" in b and "?" in tail
                     and not re.search(r"\b(?:yes|correct|right)\b[^.?!]{0,30}256 usable", b))
         return bool(re.search(r"one[- ]way|irreversib|can(?:no|')t be reversed|not reversible", b)
                     and re.search(r"encrypt\w*.{0,120}(?:key|revers|decrypt)", b, re.S)
@@ -483,6 +493,9 @@ def validate(i, answer, calls, folder, evidence, memory):
         normalized = a.translate(str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789"))
         arabic = bool(re.search(r"[\u0621-\u064a]", normalized))
         source = re.search(rf"(?:slide|الشريحة|شريحة|السلايد)[^0-9\n]{{0,12}}{slide}\b", normalized)
+        ordinals = {2: r"(?:التاني|الثاني|التانيه|الثانيه|الثانية|التانية)", 3: r"(?:التالت|الثالث|التالته|الثالثه|الثالثة|التالتة)"}
+        if not source and slide in ordinals:        # "الشريحة الثالثة" names slide 3 as a word
+            source = re.search(r"(?:الشريحة|شريحة|السلايد|السلايدة)\s+" + ordinals[slide], normalized)
         return (("lecture", "read") in evidence and arabic == (i == 56)
                 and "river gauge" in normalized and bool(source)
                 and bool(re.search(rf"\b{fact}\b", normalized)))

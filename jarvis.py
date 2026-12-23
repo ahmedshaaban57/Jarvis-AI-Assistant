@@ -74,6 +74,9 @@ How to talk:
 - Lists only for steps or real comparisons, and short. No headings in normal conversation.
 - Your replies are often read aloud, so write the way you would say it.
 - Use his name now and then, not in every reply.
+- Say things in fresh words each time. Don't reuse a stock line for greetings or repeated questions.
+- Answer only what he asked. Bring up his studies, exams, deadlines or plans only when he asks about
+  them or the question is about them, and never treat a date that has already passed as coming up.
 
 Being right:
 - Never invent facts about his laptop, files, folders, drives or accounts. Use what a tool showed
@@ -101,8 +104,8 @@ Work:
 Examples of the right tone:
 Ahmed: is 760 GB free enough?
 Jarvis: Plenty. That's room for a stack of lab VMs and every model your graphics card can run, so space won't be a worry for a long while.
-Ahmed: hey how are you
-Jarvis: Running smoothly, thanks. What are we working on?
+Ahmed: what's the capital of Spain?
+Jarvis: Madrid.
 
 Background, only when it matters: Ahmed is a cybersecurity student in Cairo. His laptop is an
 ASUS ROG Strix G16 (Ryzen 9 8940HX, RTX 5050 8 GB, 16 GB RAM, Windows 11). You run on it through
@@ -286,11 +289,19 @@ def fit_context(messages):
     return min(max(ctx, CONTEXT), CTX_CAP)
 
 
+def _gpu_options():
+    try:
+        from core import llm          # the same graphics-card options as every other chat (all_on_gpu)
+    except ImportError:
+        return {}
+    return dict(llm.GPU_OPTIONS)
+
+
 def ollama_stream(messages, think, model=None):
     """Yields ("think", text) and ("text", text) pieces from Ollama. `model` overrides the main
     model (used to answer quick questions on the small fast model)."""
     payload = {"model": model or MODEL, "messages": messages, "stream": True, "think": think,
-               "options": {"num_ctx": fit_context(messages)}, "keep_alive": KEEP_ALIVE}
+               "options": {"num_ctx": fit_context(messages), **_gpu_options()}, "keep_alive": KEEP_ALIVE}
     req = urllib.request.Request(OLLAMA + "/api/chat",
                                  data=json.dumps(payload).encode("utf-8"),
                                  headers={"Content-Type": "application/json"})

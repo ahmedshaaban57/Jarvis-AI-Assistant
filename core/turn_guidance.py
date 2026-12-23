@@ -9,6 +9,13 @@ def guidance(text):
                      "Give only the requested fields or literal answer, without introductions, "
                      "formatting, repetition, explanations or follow-up questions. If the requested "
                      "fact is unavailable use the user's fallback word alone when provided.")
+    word = fallback_word(text)
+    if word:
+        notes.append(f"If you don't actually have this fact from his notes, files or this chat, reply with exactly "
+                     f"\"{word}\" and nothing else. Never guess.")
+    if YES_NO_ONLY.search(text):
+        notes.append("He asked for yes or no only. Reply with exactly one word, Yes or No, for what is usually true; "
+                     "no explanation.")
     if explain_code(text) and re.search(r"\b(?:fix|edit|update|save)\b|عدل|صلح", text, re.I):
         notes.append("Apply only the edits explicitly requested, with the normal approval card. No execution.")
     elif explain_code(text):
@@ -133,6 +140,34 @@ def command_only(question, answer):
     return "```" + (block.group(1) or "powershell") + "\n" + lines[0].strip() + "\n```"
 
 
+YES_NO_ONLY = re.compile(r"\b(?:answer|reply|say|just|only)?\s*(?:with\s+)?yes\s+or\s+no\b\s*(?:only|just|بس|فقط)|"
+                         r"\b(?:only|just)\s+(?:say\s+|answer\s+)?yes\s+or\s+no\b|(?:نعم|اه|آه)\s+(?:او|أو)\s+لا\s+(?:بس|فقط)",
+                         re.I)
+_YES_NO_START = re.compile(r"^\W*(yes|no|نعم|لا|اه|آه|لأ)\b", re.I)
+
+
+_FALLBACK_IF = re.compile(
+    r"\bif (?:unknown|unavailable|(?:you )?(?:don't|do not) (?:know|have it)|(?:you )?(?:are |you're )?(?:unsure|not sure))\b|"
+    r"(?:لو|إذا) (?:مش عندك|مش عارف|مش متأكد|ما عرفتش)", re.I)
+
+
+def fallback_word(question):
+    """The word he asked for when the answer isn't known ("لو مش عندك قول unknown" gives "unknown"), or ""."""
+    q = (question or "").replace("’", "'")
+    condition = _FALLBACK_IF.search(q)
+    if not condition:
+        return ""
+    m = _FALLBACK.search(q, condition.end()) or next(
+        (m for m in _FALLBACK.finditer(q[:condition.start()]) if not q[m.end():condition.start()].strip(" ,،")), None)
+    return next((v for v in m.groups() if v), "") if m else ""
+
+def yes_no_only(question, answer):
+    """He asked for yes or no only ("جاوب yes or no بس"): keep just the word the draft starts with."""
+    if not YES_NO_ONLY.search(question or ""):
+        return None
+    m = _YES_NO_START.match(answer or "")
+    return m.group(1).capitalize() + "." if m else None
+
 def constrained_reply(question, answer):
     """Honor "the command only", and an explicit fallback only when the entire draft reports uncertainty."""
     from . import cvss
@@ -140,6 +175,9 @@ def constrained_reply(question, answer):
     command = command_only(question, answer)
     if command:
         return command
+    yes_no = yes_no_only(question, answer)
+    if yes_no:
+        return yes_no
     normalized = answer.replace("’", "'").strip()
     if len(normalized.split()) >= 20 or not _UNAVAILABLE.fullmatch(normalized):
         return answer

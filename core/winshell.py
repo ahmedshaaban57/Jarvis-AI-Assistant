@@ -159,6 +159,9 @@ def problems(cmd, context=""):
             r"Name\s+-(?:c?match|like)\s+['\"](?:\^\\\.|\.\*)", cmd, re.I):
         out.append("on Windows a hidden file has the Hidden attribute; a leading dot means nothing: "
                    "use Get-ChildItem -Hidden (add -File for files only)")
+    if re.search(r"\$_\.(?:Hidden|IsHidden)\b|\$PSItem\.(?:Hidden|IsHidden)\b", cmd, re.I):
+        out.append("files and folders have no Hidden property, so filtering on $_.Hidden matches nothing: "
+                   "use Get-ChildItem -Hidden (or -Attributes Hidden), and -Force to list hidden and normal together")
     if ZIP_PASSWORD.search(cmd) and re.search(r"password|encrypted|protected", context + "\n" + cmd, re.I):
         out.append("Windows' built-in zip tools (Expand-Archive, ZipFile) can't open password-protected archives "
                    "and never ask for a password: use 7-Zip, e.g. & \"C:\\Program Files\\7-Zip\\7z.exe\" x FILE -pPASSWORD")

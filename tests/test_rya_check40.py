@@ -42,7 +42,7 @@ REPORT = {"needs_you": [{"time": "2026-12-17 09:12", "en": "A new service was in
 class CheckLaptopTest(unittest.TestCase):
     def run_check(self, fake, since="24h", ar=False):
         with mock.patch.object(rya_check.rya, "find", return_value=CMD):
-            return rya_check.check_laptop(since, "", runner=fake, ar=ar)
+            return rya_check.check_laptop(since, "", runner=fake, ar=ar, status=lambda: None)   # Rya not running
 
     def test_dry_run_comes_first_then_json_since(self):
         fake = FakeRya(check=REPORT)

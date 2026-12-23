@@ -46,6 +46,7 @@ import webbrowser
 import jarvis as E   # the engine: models, files, commands
 from core import security_lookup, personal_learning, fixmemory, manuals, accounts, knowledge, lectures, online, outside_text, outside_written, papers, project, rya, teach, teacher
 from core import agent, coder, context, diagnose, fixer, guard, lab, llm, quiz, recall, schedule, tts, watcher, web, winshell, wintask
+from core import quickfacts, weather
 from core.history import History
 from core.knowledge import Knowledge
 from core.mcp import Manager as MCPManager
@@ -83,7 +84,7 @@ DEFAULTS = {**studio_options.DEFAULTS, "agent_steps": 8, "command_timeout": 600,
             "coding_model": "qwen3.5:4b", "debug_model": "shosho", "security_model": "qwen3.5:4b", "arabic_model": "shosho",
             "teacher_model": "qwen3.5:4b",
             "learn": True, "embed_model": "nomic-embed-text", "vision_model": "qwen3.5:4b",
-            "keep_alive": "30m", "voice_end_silence": 1.2, "whisper_beam": 5, "talk_idle_seconds": 120, "remote": False, "remote_salt": "", "remote_pass_hash": "",
+            "keep_alive": "30m", "voice_end_silence": 1.2, "whisper_beam": 5, "talk_idle_seconds": 120, "talk_end_silence": 1.3, "talk_whisper_beam": 1, "home_city": "Cairo", "remote": False, "remote_salt": "", "remote_pass_hash": "",
             "live_diagnose": True, "ntfy_topic": "", "injection_guard": True, "outside_files": True, "rya_scan": True,
             "lab_safety_block": False, "lab_targets": [],
             "rya_folder": "", "rya_links": False, "papers_enabled": False,
@@ -190,6 +191,9 @@ class State:
         if self.cfg.get("model"):
             E.MODEL = self.cfg["model"]
         E.FAST_MODEL = self.cfg.get("fast_model", "")    # small model for quick questions; "" disables it
+        llm.GPU_OPTIONS.clear()
+        if self.cfg.get("all_on_gpu", True):             # whole model on the graphics card (22 Dec: 2x faster)
+            llm.GPU_OPTIONS["num_gpu"] = 99
         self.local_models = set()
         self.fast_ready = False                          # set true at startup once it's found in Ollama
         E.VISION_MODEL = self.cfg.get("vision_model", "")  # image-capable model; "" disables seeing images
@@ -234,6 +238,7 @@ class State:
         self.recall = (recall.Recall(os.path.join(DATA, "recall.db"), E.OLLAMA,   # the learning database
                                      self.cfg.get("embed_model", "nomic-embed-text"))
                        if self.cfg.get("learn", True) else None)
+        self.quickfacts = quickfacts.QuickFacts(os.path.join(DATA, "quick_facts.json"))   # repeated simple facts, instant
         self.quiz = quiz.Quiz(os.path.join(DATA, "quiz.db"))   # spaced-repetition flashcards from his lectures
         self.watcher = watcher.Watcher(os.path.join(DATA, "watchers.json"),
                                        on_match=lambda job, line: broadcast(
@@ -444,7 +449,7 @@ def warm_up():
     # A one-token generation forces a real forward pass, so it's truly ready, not just loaded.
     warm_model = E.MODEL
     payload = {"model": warm_model, "messages": [{"role": "user", "content": "hi"}], "stream": False,
-               "keep_alive": E.KEEP_ALIVE, "options": {"num_ctx": E.CONTEXT, "num_predict": 1}}
+               "keep_alive": E.KEEP_ALIVE, "options": {"num_ctx": E.CONTEXT, "num_predict": 1, **llm.GPU_OPTIONS}}
     started = time.time()
     try:
         req = urllib.request.Request(E.OLLAMA + "/api/chat", data=json.dumps(payload).encode(),
@@ -700,11 +705,40 @@ def _same_path(a, b):
         return False
 
 
+LAST_QUESTION = re.compile(r"(?i)\b(what|which) (was|is) (my|the) (last|previous) question\b|\bwhat did i (just )?"
+                           r"(ask|say)( you)?\b|(اخر|آخر) سؤال|سالتك (على )?ايه|قلت ايه")
+_NOT_A_QUESTION = {"Personal learning request"}
+
+
+def quick_answer(text):
+    """Answers that need no model: what he asked last, the weather (Open-Meteo), and a short fact he
+    asked before (quick facts). Returns "" to let the model answer."""
+    if LAST_QUESTION.search(text or ""):
+        earlier = [m.get("content") or "" for m in S.history if m.get("role") == "user"
+                   and isinstance(m.get("content"), str)]
+        earlier = [q for q in earlier if q.strip() and q not in _NOT_A_QUESTION and len(q) < 600]
+        ar = bool(re.search(r"[\u0621-\u064a]", text))
+        if not earlier:
+            return "ده أول سؤال تسأله في المحادثة دي." if ar else "This is the first thing you've asked in this chat."
+        return ("انت سألت: " if ar else "You asked: ") + f"\u201c{earlier[-1].strip()}\u201d"
+    if weather.requested(text):
+        try:
+            return weather.answer(text, S.cfg.get("home_city") or "Cairo")
+        except (OSError, ValueError, KeyError, IndexError):
+            return "I couldn't reach the weather service just now. Check the internet connection and ask again."
+    try:
+        return S.quickfacts.get(text) or ""
+    except Exception:  # noqa: BLE001 - the store must never break a reply
+        return ""
+
+
 # Talk to Jarvis (20 Dec): every answer is spoken as it is written, so a short plain answer is heard
 # sooner. Added to the per-turn note only, so the cached system prompt stays the same.
 SPOKEN_NOTE = ("This is a live voice conversation: your answer is read aloud as you write it. Answer in one to "
                "three short spoken sentences, in the language he used, with no markdown, lists, tables, links or "
-               "code unless he asks for them. If a task needs a long result, do it and say briefly what you did.")
+               "code unless he asks for them. If a task needs a long result, do it and say briefly what you did. "
+               "Answer only what he just said: don't add study plans, exams or reminders he didn't ask about, "
+               "and say things in your own fresh words each time, even when he asks the same thing again.")
 
 
 def volatile_note():
@@ -2035,6 +2069,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
                     reply = voice_list(text)
             if not (reply or tutor_request or lesson or docs or images or preset or body.get("after_run")):
                 reply, acknowledge = releases.answer(text, DATA, lambda: releases.about_me(S, E, rya_settings()))
+            if not (reply or tutor_request or lesson or docs or images or preset or body.get("after_run")):
+                reply = quick_answer(text)           # what he asked last, the weather, a fact asked before
             if reply:                            # which lecture? / not found: answered without the model
                 shown = content
             elif tutor_request:
@@ -2210,6 +2246,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
                                                           coding=use_tools and (agent.repair.requested(text)
                                                                                or agent.wants_debug(text)))
                         answer = self._local(think, use_tools, model=local_model)
+                        if answer and not S.cancel and "(Tools used" not in answer:
+                            try:              # a short fact asked again later comes back instantly
+                                S.quickfacts.put(text, answer.split("\n\n")[0])
+                            except OSError:
+                                pass
 
             blocks = [{"lang": lang, "code": code,
                        "danger": bool(E.DANGER.search(code)) or bool(guard.check(code))}
@@ -2762,6 +2803,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
             short = target_model.split(":")[0]
             emit({"t": "status", "v": f"⏳ Waking up the {short} model (first answer after a pause takes "
                                       "a few seconds)..."})
+            if S.loaded_model:
+                llm.make_room(E.OLLAMA, target_model)   # so it loads fully on the graphics card, not half on the CPU
         for attempt in (1, 2):
             try:
                 if use_tools:
@@ -2782,6 +2825,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
             except RuntimeError as exc:
                 if attempt == 1 and not sent[0] and not S.cancel and ollama_crashed(str(exc)):
                     log(f"OLLAMA CRASH, retrying once: {exc}")
+                    if llm.GPU_OPTIONS:          # maybe it didn't fit on the card: let Ollama split it this time
+                        llm.GPU_OPTIONS.clear()
+                        log("GPU    all_on_gpu off until restart (the model didn't fit on the graphics card)")
                     emit({"t": "status", "v": "Ollama crashed while loading the model. Trying once more..."})
                     time.sleep(4)
                     continue
@@ -3703,9 +3749,14 @@ class Handler(http.server.BaseHTTPRequestHandler):
             audio = base64.b64decode(body.get("audio") or "")
             if len(audio) < 100:
                 return self._json({"text": "", "language": None})
-            out = S.stt.transcribe(audio)
-            if body.get("talk") and isinstance(out, dict):     # the Talk to Jarvis view: is this a goodbye?
+            if body.get("talk"):          # the Talk to Jarvis view: quickest settings, the last turn's language
+                out = S.stt.transcribe(audio, beam=S.cfg.get("talk_whisper_beam", 1),
+                                       language_hint=body.get("lang") if body.get("lang") in ("en", "ar") else None)
+            else:
+                out = S.stt.transcribe(audio)
+            if body.get("talk") and isinstance(out, dict):     # is this a goodbye, or half a sentence?
                 out["ends"] = voice_in.ends_conversation(out.get("text", ""))
+                out["unfinished"] = voice_in.sounds_unfinished(out.get("text", ""))
             self._json(out)
         except Exception as exc:  # noqa: BLE001
             self._json({"error": f"Couldn't understand the recording: {exc}"})
@@ -3908,6 +3959,7 @@ def status():
         "stt": S.stt.available(),
         "voice_end_silence": voice_in.end_quiet_seconds(S.cfg.get("voice_end_silence", 1.2)),
         "talk_idle_seconds": voice_in.talk_idle_seconds(S.cfg.get("talk_idle_seconds", 120)),
+        "talk_end_silence": voice_in.talk_end_seconds(S.cfg.get("talk_end_silence", 1.3)),
         "wake": S.wake.available(),
         "lab": eng["name"] if eng else None,
         "session": S.session,

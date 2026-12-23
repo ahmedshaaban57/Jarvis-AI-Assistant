@@ -268,6 +268,9 @@ def run(label):
     if label == "ext":
         jobs = [case for case in jobs if case["id"] in scoreboard.EXT]
     routed = model == "routed"          # "benchmark routed": each job uses the model Jarvis itself would pick
+    if os.environ.get("JOBS"):                    # e.g. JOBS=26,53 to re-run only those jobs
+        wanted = {int(x) for x in os.environ["JOBS"].split(",") if x.strip().isdigit()}
+        jobs = [case for case in jobs if case["id"] in wanted]
     for case in jobs:
         if routed:
             from core.request_routing import specialist_model
@@ -514,6 +517,7 @@ def run(label):
             error = "timeout" if ctx.cancelled() else ""
         except Exception as exc:
             error, answer = type(exc).__name__, ""
+            print(f"  {case['id']} {error}: {str(exc)[:300]}", flush=True)
         seconds = round(time.monotonic() - start)
         if seconds > 120 and not error:
             error = "timeout"

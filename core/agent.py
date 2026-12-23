@@ -1420,6 +1420,13 @@ def windows_notes(answer, conversation=""):
     notes += [f"Windows note: {p}." for p in probs]
     if winshell.risky_download(conversation, answer):
         notes.append(winshell.RISK_NOTE)
+    try:
+        from core import cwe            # a well-known weakness paired with the wrong CWE number
+        fix = cwe.note(answer)
+    except Exception:  # noqa: BLE001 - a check must never break an answer
+        fix = ""
+    if fix:
+        notes.append(fix)
     return "\n\n".join("> " + n for n in notes)
 
 

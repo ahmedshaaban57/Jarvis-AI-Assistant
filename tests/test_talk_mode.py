@@ -76,7 +76,7 @@ class ServerTest(unittest.TestCase):
             def available(self):
                 return True
 
-            def transcribe(self, audio):
+            def transcribe(self, audio, **kw):
                 return {"text": text, "language": "en"}
 
         fake = type("H", (), {"_json": lambda self, d: sent.update(d)})()
@@ -124,7 +124,7 @@ class WindowTest(unittest.TestCase):
         harness = r"""
 const sent = [], toasts = [], els = {};
 const $ = id => els[id] || (els[id] = {textContent:"", hidden:true, onclick:null});
-const st = {busy:false, voice:true, status:{voice:true, voice_end_silence:0.5, talk_idle_seconds:120}};
+const st = {busy:false, voice:true, status:{voice:true, voice_end_silence:0.5, talk_end_silence:0.5, talk_idle_seconds:120}};
 const voice = {gen:0, q:[], playing:false, active(){ return this.playing; }, stop(){ this.gen++; this.playing = false; }};
 const mic = {on:false};
 const input = {value:""};

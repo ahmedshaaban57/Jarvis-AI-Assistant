@@ -147,13 +147,87 @@ def format_check(report, since="24h", ar=False):
     return "\n".join(out)
 
 
-def check_laptop(since="24h", folder="", runner=subprocess.run, ar=False):
+SEVERITIES = ("critical", "high", "medium", "low")
+NOT_RUNNING = "Rya isn't running right now, so it can't report its shields. Start Rya, then ask again."
+
+
+def dashboard_status(home=None, opener=None):
+    """Rya's own status, read from its running dashboard: GET /api/status on 127.0.0.1 with the token
+    Rya writes to <Rya home>\\dashboard_url.txt. Read-only: Jarvis never calls Rya's POST actions.
+    Returns the parsed JSON, or None when Rya isn't running or the reply can't be used."""
+    import urllib.parse
+    import urllib.request
+    home = home or os.environ.get("DIR3_HOME") or os.path.join(os.environ.get("PROGRAMDATA") or "", "Dir3")
+    try:
+        with open(os.path.join(home, "dashboard_url.txt"), encoding="utf-8") as f:
+            url = urllib.parse.urlparse(f.read().strip())
+    except OSError:
+        return None
+    token = (urllib.parse.parse_qs(url.query).get("t") or [""])[0]
+    if url.hostname != "127.0.0.1" or not url.port or not token:     # only Rya's local dashboard
+        return None
+    req = urllib.request.Request(f"http://127.0.0.1:{url.port}/api/status", headers={"X-Dir3-Token": token})
+    try:
+        with (opener or urllib.request.urlopen)(req, timeout=5) as r:
+            data = json.loads(r.read(400_000).decode("utf-8", "replace"))
+    except (OSError, ValueError):
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def format_status(s, ar=False):
+    """Rya's status in plain words. Never says the laptop is safe or clean (see BANNED)."""
+    open_ = {sev: 0 for sev in SEVERITIES}
+    counts = s.get("counts") if isinstance(s.get("counts"), dict) else {}
+    for per in counts.values():
+        if not isinstance(per, dict):
+            continue
+        for sev, n in per.items():
+            if sev in open_ and isinstance(n, int):
+                open_[sev] += n
+    shields = {k: v for k, v in (s.get("shields") or {}).items() if isinstance(v, bool)}
+    on = [k for k, v in shields.items() if v]
+    off = [k for k, v in shields.items() if not v]
+    num = lambda k: s.get(k) if isinstance(s.get(k), int) else 0
+    urgent = open_["critical"] + open_["high"]
+    if ar:
+        out = [f"ريا شغالة. فيه {urgent} تنبيه مهم مفتوح (critical/high)." if urgent else
+               "ريا شغالة ومفيش تنبيهات مهمة مفتوحة (critical/high)."]
+        out.append("التنبيهات المفتوحة: " + "، ".join(f"{k} {v}" for k, v in open_.items()))
+        if on:
+            out.append("الحمايات الشغالة: " + "، ".join(on))
+        if off:
+            out.append("الحمايات المقفولة: " + "، ".join(off))
+        out.append(f"ملفات في الحجر: {num('quarantine')}. برامج مستنية قرار الجدار الناري: {num('pending_apps')}.")
+    else:
+        out = [f"Rya is running. It has {urgent} open important alert{'s' if urgent != 1 else ''} (critical or high)."
+               if urgent else "Rya is running and has no open critical or high alerts."]
+        out.append("Open alerts: " + ", ".join(f"{k} {v}" for k, v in open_.items()) + ".")
+        if on:
+            out.append("Shields on: " + ", ".join(on) + ".")
+        if off:
+            out.append("Shields off: " + ", ".join(off) + ".")
+        out.append(f"Files in quarantine: {num('quarantine')}. Apps waiting for a firewall decision: {num('pending_apps')}.")
+    eng = s.get("engines") if isinstance(s.get("engines"), dict) else {}
+    if eng and not ar:
+        out.append(f"ClamAV {'running' if eng.get('clamav_running') else 'not running'}; "
+                   f"YARA rules: {eng.get('yaraforge', 0)}; Suricata rules: {eng.get('suricata_rules', 0)}.")
+    return "\n".join(secretscan.redact(line)[0] for line in out)
+
+
+def check_laptop(since="24h", folder="", runner=subprocess.run, ar=False, status=dashboard_status):
     since = _since(since)
     cmd, cwd = rya.find(folder)
     if not cmd:
         return {"text": UNAVAILABLE, "preview": "Rya unavailable"}
     if not _has(cmd, cwd, ["check", "--dry-run"], runner):
-        return {"text": NO_CHECK_AR if ar else NO_CHECK, "preview": "Rya check unavailable"}
+        # Rya has no log check yet (22 Dec: no `check` sub-command in dir3/cli.py). Its running
+        # dashboard can still say which shields are on and what alerts are open.
+        got = status()
+        if got:
+            return {"text": format_status(got, ar), "preview": "Rya status"}
+        return {"text": (NO_CHECK_AR if ar else NO_CHECK) + ("" if ar else " " + NOT_RUNNING),
+                "preview": "Rya check unavailable"}
     try:
         got = runner(cmd + ["check", "--json", "--since", since], timeout=300, **_opts(cwd))
         text = format_check(_json(got.stdout), since, ar)
