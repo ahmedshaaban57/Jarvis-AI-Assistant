@@ -23,6 +23,9 @@ import server as SV
 E.CLOUD_FILE = os.path.join(tempfile.mkdtemp(), "cloud.json")
 SV.summarize_in_background = lambda: None     # the background summarizer is tested in test_context; keep its
                                               # async model calls out of the deterministic M.CALLS checks here
+# The fake model has no graphics card behind it: the start-up room check must not read the real card, or a
+# model loaded by another program fails this run (29 Dec). The check itself is tested in test_room_and_weekday.
+SV.gpucheck.check = lambda *a, **k: {"ok": True, "reason": "test"}
 SV.PORTS = range(8830, 8840); SV.S.cfg["agent_steps"] = 4
 threading.Thread(target=SV.main, daemon=True).start()
 for _ in range(300):

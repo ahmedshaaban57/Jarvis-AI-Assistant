@@ -1,0 +1,7 @@
+# Fake test values in old commits (checked 28 Dec 2026): AKIAABCD... sample keys, curl -u user:dummy, a test token.
+2a902450604527922bdfa24c4212f7e1481fdf26:FINAL_REVIEW.md:curl-auth-user:486
+1d8b353257afe19b9edf578c82741c8c69d03e30:tests/test_ultron_ideas.py:curl-auth-user:86
+1d8b353257afe19b9edf578c82741c8c69d03e30:tests/test_ultron_ideas.py:curl-auth-user:107
+e7abb16f2c5845d32628fbbfe07007fa1c62d324:tests/test_secrets_dec13.py:aws-access-token:24
+e7abb16f2c5845d32628fbbfe07007fa1c62d324:tests/test_secrets_dec13.py:aws-access-token:24
+b05e459b9bff5d5609237df4d6bd497c7f2667e8:tests/test_core.py:generic-api-key:399

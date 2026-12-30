@@ -44,6 +44,17 @@ class RyaStatusTest(unittest.TestCase):
             raise OSError("refused")
         self.assertIsNone(rya_check.dashboard_status(self.home("http://127.0.0.1:8765/?t=x"), opener))
 
+    def test_open_but_silent_dashboard_is_told_apart(self):
+        import urllib.error
+
+        def slow(req, timeout):
+            raise TimeoutError("timed out")
+
+        def slow_url(req, timeout):
+            raise urllib.error.URLError(TimeoutError("timed out"))
+        for opener in (slow, slow_url):
+            self.assertEqual(rya_check.dashboard_status(self.home("http://127.0.0.1:8765/?t=x"), opener), "no reply")
+
     def test_plain_summary_never_calls_the_laptop_safe(self):
         text = rya_check.format_status(STATUS)
         self.assertIn("3 open important alerts", text)
@@ -70,6 +81,10 @@ class RyaStatusTest(unittest.TestCase):
             self.assertEqual(got["preview"], "Rya status")
             got = rya_check.check_laptop("24h", folder, runner=NoCheck(), status=lambda: None)
             self.assertIn("isn't running", got["text"])
+            got = rya_check.check_laptop("24h", folder, runner=NoCheck(), status=lambda: "no reply")
+            self.assertIn("didn't answer within 5 seconds", got["text"])
+            self.assertIn("مردتش", rya_check.check_laptop("24h", folder, runner=NoCheck(), ar=True,
+                                                         status=lambda: "no reply")["text"])
         finally:
             rya_check.rya.find = orig
 

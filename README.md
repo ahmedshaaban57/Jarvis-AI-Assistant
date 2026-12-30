@@ -38,7 +38,22 @@ Python codebase. See [CREDITS.md](CREDITS.md) for exactly what came from where.
 
 ## Screenshots
 
-_Screenshots go here (main window, Teacher Mode, Optional features)._
+Real screenshots from 29 December 2026 (personal folder paths are blurred).
+
+![The Jarvis window at the start of a new chat](how-to-use/images/01-welcome.jpg)
+
+![Answers in English and Arabic, including an honest "I don't have that record"](how-to-use/images/02-answers.jpg)
+
+![/sysinfo: the real readings and a verdict made by fixed rules](how-to-use/images/03-laptop-check.jpg)
+
+![Every command waits for Run](how-to-use/images/04-approve-command.jpg)
+
+## Guides
+
+- [How to use Jarvis, from zero (English)](how-to-use/GUIDE-EN.md), also as [Word](how-to-use/GUIDE-EN.docx)
+- [إزاي تستخدم جارفيس من الصفر (عربي مصري)](how-to-use/GUIDE-AR.md)، وكمان [Word](how-to-use/GUIDE-AR.docx)
+- [جارفيس اتعمل إزاي: كتاب مذاكرة بـ 55 سؤال](how-we-make/STUDY-BOOK-AR.md)، وكمان [Word](how-we-make/STUDY-BOOK-AR.docx)
+- [How Jarvis compares with other assistants](COMPETITORS.md)
 
 ## Models
 
@@ -96,8 +111,9 @@ If anything goes wrong, the details are in `setup-log.txt` (setup) and `jarvis-l
 
 ## Safety design
 
-- The server listens on `127.0.0.1` only, with a new secret key every launch, Host and
-  Origin checks (blocks drive-by and DNS-rebinding attacks from websites).
+- The server listens on `127.0.0.1` only (port 8780 by default), with a new secret key every launch, Host and
+  Origin checks (blocks drive-by and DNS-rebinding attacks from websites). Phone access is off by default;
+  when you turn it on it accepts Tailscale addresses only and asks for a passphrase.
 - Every command, file write, file edit and MCP tool needs your approval in the window.
 - Risky commands (deleting, system settings, disabling Defender, piping downloads into a shell)
   need you to type **yes**. Scans of public addresses outside your engagement scope need
@@ -145,6 +161,12 @@ config.json        settings;  mcp.json  MCP servers;  cloud.json  online model (
   Deep thinking and the optional online model help with hard ones.
 - It only knows current events through web search.
 - Wake-word and speech features were built for Windows and need setup-voice.bat.
+- On an 8 GB graphics card the two default models don't fit together, so switching between them makes
+  the next answer wait a few seconds.
+- The overnight project builder is experimental. On 30 Dec it finished two small test projects end to end (3 of 3 and 4 of 4 parts, checked by the SPEC's own acceptance lines); bigger projects are untested.
+- OneNote: `/onenote` reads your notebooks from the OneNote desktop app (read only), and export still works.
+- Facts with one right answer (weekday sums, the laptop check, the port list) are worked out by code,
+  not by the model, because the model got such numbers wrong in live tests.
 
 ## License
 
@@ -152,5 +174,9 @@ GPL-3.0, see [LICENSE](LICENSE). Jarvis uses Piper (GPL-3.0) in the same program
 [CREDITS.md](CREDITS.md).
 
 ## Code checks
+
+Run every test with `python -m unittest discover tests` (no model or internet needed). It includes
+random and hostile input (`tests/test_fuzz.py`). `python tools/mutation_check.py` plants small bugs in a
+throw-away copy and reports how many the tests catch (45 of 54 on 29 December 2026).
 
 With pre-commit available, run `.\venv\Scripts\python.exe -m pre_commit install` from the checkout to enable the Ruff, Bandit and Gitleaks hooks. See [CHECKS_REPORT.md](CHECKS_REPORT.md) for the audit scope and results.

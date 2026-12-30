@@ -9,6 +9,7 @@ Each file in this folder adds one command to Jarvis Studio.
   github.py    /github    your repos, PRs, issues and local work not on GitHub (read-only)
   linkedin.py  /linkedin  Add to profile links for your certificates
   voice.py     /voice     choose the reading-aloud voice (natural British male: /voice george)
+  onenote.py   /onenote   read your OneNote notebooks (list, find, read, save a section; read-only)
 
 Jarvis can also use every plugin as a tool by itself (run_plugin), so plugins
 that measure things make it more reliable than commands the model writes.

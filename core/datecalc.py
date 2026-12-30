@@ -48,7 +48,8 @@ def _offset(text):
     t = text.translate(_AR_DIGITS).lower()
     total, seen = 0, False
     # English: "in 10 days", "10 days from now/later/after", "2 weeks", "3 days ago/before"
-    for m in re.finditer(rf"\b{_NUM}\s+(day|days|week|weeks)\b(\s+(?:ago|before|earlier|back))?", t):
+    # "3 more days", "2 extra weeks" count too: "in 2 days and then 3 more days" is 5 days (Ahmed, 8 Dec)
+    for m in re.finditer(rf"\b{_NUM}\s+(?:(?:more|extra|additional|further)\s+)?(day|days|week|weeks)\b(\s+(?:ago|before|earlier|back))?", t):
         k = _n(m.group(1)) * (7 if m.group(2).startswith("week") else 1)
         total += -k if m.group(3) else k
         seen = True
@@ -69,7 +70,12 @@ def _offset(text):
         k = {"اسبوعين": 14, "أسبوعين": 14, "اسبوع": 7, "أسبوع": 7, "يومين": 2, "يوم": 1}[m.group(2)]
         total += k if m.group(1) == "بعد" else -k
         seen = True
-    # "أسبوعين ويوم", "أسبوع ويومين", "أسبوع و3 أيام": the days added on after a week count
+    # "وبعدين 3 أيام كمان", "ويومين كمان": more days added on, when no بعد/قبل in front already counted them
+    for m in re.finditer(r"(?:(\d+)\s*(?:يوم|ايام|أيام)|(يومين)|(يوم))\s+كمان", t):
+        if re.search(r"(?:بعد|قبل)\s*$", t[:m.start()]):
+            continue
+        k = int(m.group(1)) if m.group(1) else 2 if m.group(2) else 1
+        total, seen = total + k, True    # "أسبوعين ويوم", "أسبوع ويومين", "أسبوع و3 أيام": the days added on after a week count
     m = seen and re.search(r"[اأ]سبوع\S*\s+و\s*(?:(يومين)|(يوم)|(\d+)\s*(?:يوم|ايام|أيام))", t)
     if m:
         k = 2 if m.group(1) else 1 if m.group(2) else int(m.group(3))
@@ -129,6 +135,11 @@ def answer(text):
     if not s:
         return None
     start, off, end = s
+    if re.search(r"[\u0621-\u064a]", text):          # he asked in Arabic: answer in Arabic
+        ar = dict(zip(DAYS, ["الاتنين", "التلات", "الأربع", "الخميس", "الجمعة", "السبت", "الحد"]))
+        n = abs(off)
+        span = "يوم" if n == 1 else "يومين" if n == 2 else f"{n} أيام" if n <= 10 else f"{n} يوم"
+        return f"لو النهارده {ar[start]}، {'بعد' if off > 0 else 'من'} {span}{'' if off > 0 else ' فات'} يبقى **{ar[end]}**."
     weeks, days = divmod(abs(off), 7)
     why = ""
     if abs(off) >= 7:

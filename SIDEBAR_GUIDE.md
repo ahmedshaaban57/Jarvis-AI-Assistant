@@ -104,7 +104,7 @@ In **What Jarvis remembers**, remove a lesson line and select **Save** to forget
 | Improve yourself | Test one local change in a separate copy. | Start an evaluation when Jarvis is free. |
 | Proposed improvements | Review tested changes, undo a kept change and view the self-improvement history. | Compare scores and the diff before keeping a change. |
 
-Phone access starts off. Enable it in Jarvis with a passphrase on a trusted home network marked **Private** in Windows. The allow-phone.bat helper applies its port 8765 rule only to the Private profile. If you used an older helper, the updated one replaces its named rule when you run it. The rule does not apply on the Public profile.
+Phone access starts off. Enable it in Jarvis with a passphrase, then connect from your phone or other laptop through Tailscale. Jarvis uses port 8780 (it moved from 8765, which Rya's dashboard uses) and saves the port in config.json, so it stays the same after a restart. The allow-phone.bat helper opens port 8780 only to Tailscale addresses (100.64.0.0/10); devices on any Wi-Fi without Tailscale stay blocked. Running it replaces the older port 8765 rule.
 
 ## Explain a lecture offline
 

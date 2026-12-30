@@ -269,6 +269,14 @@ class TTS:
         out = self._edge_wav(text)
         if out is not None:
             return out
+        # 30 Dec: the offline Piper Arabic voice was installed but never used, so with no internet (or when
+        # the online voice returned no audio, as it did in a live check) an Arabic reply was read English-only.
+        voice = self._load_arabic()
+        if voice is not None:
+            try:
+                return self._piper_wav(voice, text)
+            except Exception as exc:  # noqa: BLE001
+                self.log(f"VOICE  offline Arabic voice failed: {exc}")
         return self._windows_arabic_wav(text)
 
     def _edge_wav(self, text):
@@ -296,7 +304,7 @@ class TTS:
             samples = np.frombuffer(bytes(dec.samples), dtype=np.int16)
             return _wav_int16(samples, dec.sample_rate) if len(samples) else None
         except Exception as exc:  # noqa: BLE001
-            self.log(f"VOICE  online Arabic voice failed ({exc}); trying offline Windows voice")
+            self.log(f"VOICE  online Arabic voice failed ({exc}); trying the offline voices")
             return None
 
     def _windows_arabic_wav(self, text):

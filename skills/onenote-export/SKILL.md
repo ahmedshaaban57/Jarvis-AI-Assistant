@@ -1,11 +1,11 @@
 ---
 name: onenote-export
-description: Guide Ahmed to export OneNote notes (pages or sections) to PDF or Word, then add them to Jarvis Knowledge
+description: Read OneNote notebooks with /onenote (read-only), or guide Ahmed to export notes to PDF or Word for Jarvis Knowledge
 ---
 
 # OneNote notes into Jarvis
 
-Jarvis can't open OneNote or read `.one` files. The working route is: Ahmed exports from the OneNote desktop app, then adds the export folder under Knowledge. Everything stays on his laptop. Don't suggest the Microsoft Graph API or an Azure app: it needs a sign-in setup and is not part of Jarvis. Notes that already live in Notion are different: use the notion tool.
+Since 30 Dec Jarvis can read notebooks that are open in the OneNote desktop app, read-only, with the `/onenote` command (run_plugin onenote): `/onenote` lists notebooks and sections, `/onenote find word` finds page titles, `/onenote read page title` shows a page, and `/onenote save section name` copies a section into the workspace OneNote folder for Knowledge. Try that first. If it says no notebooks are open, Ahmed opens the OneNote desktop app, signs in and opens his notebooks once. It still can't read `.one` files directly or OneNote for the web. The export route below is the fallback: Ahmed exports from the OneNote desktop app, then adds the export folder under Knowledge. Everything stays on his laptop. Don't suggest the Microsoft Graph API or an Azure app: it needs a sign-in setup and is not part of Jarvis. Notes that already live in Notion are different: use the notion tool.
 
 ## 1. Export (Ahmed does this in OneNote)
 1. Use the OneNote desktop app (2016, 2021, 2024 or Microsoft 365). OneNote for the web can export one page only, not a section or notebook. If he is in the web version, he can use Editing > Open in Desktop App.

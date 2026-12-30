@@ -393,6 +393,11 @@ class Supervisor:
                 for k in [k for k in tests if not k.startswith("tests/") or self.clean_rel(k) != k]:
                     self.log(f"plan step may write tests only, inside the project; ignored {k!r}")
                     del tests[k]
+                for p in parts:                     # the part the SPEC's acceptance lines run is judged by them
+                    own = acceptance_test(self._read(SPEC), p) if p.get("test") else None
+                    if own:
+                        tests[str(p["test"])] = own
+                        self.log(f"{p['test']} written from the SPEC's acceptance lines")
                 problem = self.check_plan(parts, tests) or self.dry_run(parts, tests)
                 if not problem:
                     break
@@ -402,9 +407,10 @@ class Supervisor:
             else:
                 self._write(PLAN, json.dumps({"parts": parts}, indent=1))
                 wrote = self.apply(tests, allow_tests=True)      # the part tests, written before any code
-                review = self.ask("review_tests", tests={k: v for k, v in tests.items() if k != "tests/__init__.py"})
+                mine = {k: v for k, v in tests.items() if k != "tests/__init__.py" and GENERATED not in str(v)}
+                review = self.ask("review_tests", tests=mine) if mine else {}
                 fixed = {k: v for k, v in (review.get("files") or {}).items()
-                         if str(k).replace("\\", "/") in tests and _parses(v)}
+                         if str(k).replace("\\", "/") in mine and _parses(v)}
                 if fixed:                                         # second look at the tests against the SPEC
                     merged = dict(tests, **{str(k).replace("\\", "/"): v for k, v in fixed.items()})
                     why = self.check_plan(parts, merged) or self.dry_run(parts, merged)
@@ -458,7 +464,8 @@ class Supervisor:
             self.event(overnight._GREEN[stage] if ok else "tests_failed")
         elif stage == Stage.PART_FIX:
             focus = parts[min(st.built, len(parts) - 1)] if st.repair_from in (None, Stage.PART_TEST) else None
-            if focus and st.repairs == self.max_repairs - 1 and not self.extra.get(f"disputed:{focus['test']}"):
+            if focus and st.repairs == self.max_repairs - 1 and not self.extra.get(f"disputed:{focus['test']}") \
+                    and GENERATED not in self._read(focus["test"]):
                 # last repair left: a test the model wrote can itself be wrong. One second look at it against
                 # the SPEC, with the failure; any change is logged and the rewritten test must still parse.
                 self.extra[f"disputed:{focus['test']}"] = True
@@ -503,6 +510,19 @@ class Supervisor:
             self.event("review_complete")
         elif stage == Stage.JOIN:
             w = st.join_width
+            whole = next((self._read(p["test"]) for p in parts if GENERATED in self._read(p["test"])), "")
+            tried = self.extra.setdefault("acceptance_join", [])
+            if whole and w not in tried:
+                tried.append(w)
+                # Trial 9: all four parts were green and the real program already passed the SPEC's own
+                # acceptance lines, but the model's join tests kept failing and its join rewrote green parts
+                # until the run rolled back. The acceptance run uses every part together, so it is the join
+                # test; the model is asked to join only if that check fails.
+                self._write(self.join_test(w), whole)
+                self.log(f"join 1-{w}: checked by the SPEC's acceptance lines (the whole program)")
+                self.event("join_candidate_ready")
+                self._save()
+                return self.state.stage
             out = self.ask("join", parts=parts[:w], join_test=self.join_test(w),
                            error=self.extra["last_error"] or self.extra.get("whole_error", ""))
             self.log(f"join 1-{w}: wrote {', '.join(self.apply(out.get('files'))) or 'nothing'}")
@@ -646,6 +666,95 @@ def acceptance_scripts(spec):
     return re.findall(r"^\s*-\s*run:\s*(?:python3?|py)\s+(?:-\w+\s+)*([\w./\\-]+\.py)\b", m.group(1), re.M)
 
 
+def acceptance_checks(spec):
+    """[(command, [expected strings])] from the SPEC's ## Acceptance block, in order."""
+    m = re.search(r"^## Acceptance\s*$(.*?)(?=^## |\Z)", spec or "", re.M | re.S)
+    checks = []
+    for kind, value in re.findall(r"^\s*-\s*(run|expect):\s*(.+?)\s*$", m.group(1) if m else "", re.M):
+        if kind == "run":
+            checks.append((value, []))
+        elif checks:
+            checks[-1][1].append(value)
+    return checks
+
+
+GENERATED = "Written by the supervisor from SPEC.md's Acceptance section, not by the model."
+ACCEPTANCE_TEST = '''"""{marker}"""
+import importlib.util
+import os
+import subprocess
+import sys
+import unittest
+
+if importlib.util.find_spec({module!r}) is None:       # before the part exists this test can't pass
+    raise ModuleNotFoundError("No module named {module!r}")
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CHECKS = {checks!r}
+
+
+class AcceptanceTest(unittest.TestCase):
+    def test_spec_acceptance(self):
+        for command, expects in CHECKS:
+            args = command.split()
+            if args[0] in ("python", "python3", "py"):
+                args[0] = sys.executable
+            r = subprocess.run(args, cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
+                               errors="replace", timeout=60)
+            out = r.stdout + r.stderr
+            self.assertEqual(r.returncode, 0, command + " failed:\\n" + out[-800:])
+            for value in expects:
+                self.assertIn(value, out, command + " should print " + repr(value))
+
+
+if __name__ == "__main__":
+    unittest.main()
+'''
+
+
+def acceptance_test(spec, part):
+    """The test for the part that owns the script the SPEC's acceptance lines run, written from those lines.
+    Trial 8's model-written CLI test mocked the very module it was meant to test, and most of its test methods
+    were only comments and `pass`, so the last part could never be judged fairly. Returns None for other parts."""
+    files = {str(f).replace("\\", "/") for f in part.get("files", [])}
+    checks, script = [], None
+    for command, expects in acceptance_checks(spec):
+        m = re.match(r"(?:python3?|py)\s+(?:-\w+\s+)*([\w./\\-]+\.py)\b", command)
+        if m and m.group(1).replace("\\", "/") in files:
+            checks.append((command, expects))
+            script = script or m.group(1).replace("\\", "/")
+    if not checks or not script:
+        return None
+    module = script[:-3].replace("/", ".")
+    return ACCEPTANCE_TEST.format(marker=GENERATED, module=module, checks=checks)
+
+
+def empty_tests(text, mods=()):
+    """Problems that make a test file check nothing: test methods with no assertion at all, or a mock that
+    replaces the part's own module (trial 8: patch('summarize.run_summary'), patch.dict('sys.modules', ...))."""
+    try:
+        tree = ast.parse(str(text))
+    except SyntaxError:
+        return []
+    problems = []
+    hollow = []
+    for fn in [n for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))
+               and n.name.startswith("test")]:
+        checks = [n for n in ast.walk(fn) if isinstance(n, ast.Assert) or (
+            isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)
+            and (n.func.attr.startswith("assert") or n.func.attr == "fail"))]
+        if not checks:
+            hollow.append(fn.name)
+    if hollow:
+        problems.append(f"these tests check nothing (no assert): {', '.join(hollow)}")
+    for mod in mods:
+        if re.search(r"""patch(?:\.object)?\(\s*['"]%s[.'"]""" % re.escape(mod), str(text)) or \
+                re.search(r"""sys\.modules['"]?\s*,\s*\{\s*['"]%s['"]""" % re.escape(mod), str(text)):
+            problems.append(f"it mocks {mod}, the code it should test; call the real code instead")
+            break
+    return problems
+
+
 def test_problems(parts, tests, spec=""):
     """Plan checks that need no model (trial 3 put the code inside its own test, so it tested nothing):
     a part's code and test are different files, the test imports the part's code, it doesn't define its own
@@ -658,14 +767,23 @@ def test_problems(parts, tests, spec=""):
             problems.append(f"Part '{p['name']}' lists a test file as its code; put the code in its own file "
                             "(the one the SPEC names) and keep tests under tests/")
             continue
+        if GENERATED in str(tests.get(p["test"], "")):
+            continue                     # written from the SPEC's acceptance lines by the supervisor itself
         try:
             tree = ast.parse(str(tests.get(p["test"], "")))
         except SyntaxError:
             continue
         mods = _modules(files)
-        if mods and not any(i in mods or i.split(".")[0] in mods for i in _imports(tree)):
-            problems.append(f"{p['test']} never imports the part's code ({', '.join(sorted(files))}); "
-                            f"import it, e.g. `from {sorted(mods, key=len)[0]} import ...`")
+        problems += [f"{p['test']}: {x}" for x in empty_tests(tests.get(p["test"], ""), sorted(mods))]
+        # Trial 11: src/run_study.py tested with `from run_study import ...`, which can't import from the project
+        # folder, so the part failed every repair. A file in a folder is imported by its dotted path, unless the
+        # test puts that folder on sys.path itself.
+        dotted = {str(f)[:-3].replace("/", ".").removesuffix(".__init__") for f in files if str(f).endswith(".py")}
+        usable = mods if "sys.path" in str(tests.get(p["test"], "")) else dotted
+        if dotted and not any(i in usable or i.split(".")[0] in usable or any(d.startswith(i + ".") for d in dotted)
+                              for i in _imports(tree)):
+            problems.append(f"{p['test']} never imports the part's code ({', '.join(sorted(files))}) in a way "
+                            f"that works from the project folder; import it as `from {sorted(dotted)[0]} import ...`")
         wanted = set(re.findall(r"([A-Za-z_]\w*)\s*\(", p.get("interface", "")))
         copies = sorted(n.name for n in tree.body if isinstance(n, (ast.FunctionDef, ast.ClassDef))
                         and n.name in wanted)

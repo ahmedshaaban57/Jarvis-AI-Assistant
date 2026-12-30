@@ -149,12 +149,15 @@ def format_check(report, since="24h", ar=False):
 
 SEVERITIES = ("critical", "high", "medium", "low")
 NOT_RUNNING = "Rya isn't running right now, so it can't report its shields. Start Rya, then ask again."
+# 29 Dec: Rya's dashboard was listening on its port but never answered /api/status (60 s and more).
+NO_REPLY = "Rya's dashboard is open but didn't answer within 5 seconds, so I can't report its shields. Restarting Rya usually fixes this."
+NO_REPLY_AR = "لوحة ريا مفتوحة بس مردتش في 5 ثواني، فمش هقدر أقولك حالة الحمايات. اقفل ريا وافتحها تاني وده غالبا بيحلها."
 
 
 def dashboard_status(home=None, opener=None):
     """Rya's own status, read from its running dashboard: GET /api/status on 127.0.0.1 with the token
     Rya writes to <Rya home>\\dashboard_url.txt. Read-only: Jarvis never calls Rya's POST actions.
-    Returns the parsed JSON, or None when Rya isn't running or the reply can't be used."""
+    Returns the parsed JSON, "no reply" when the dashboard is open but silent, or None when Rya isn't running."""
     import urllib.parse
     import urllib.request
     home = home or os.environ.get("DIR3_HOME") or os.path.join(os.environ.get("PROGRAMDATA") or "", "Dir3")
@@ -170,7 +173,11 @@ def dashboard_status(home=None, opener=None):
     try:
         with (opener or urllib.request.urlopen)(req, timeout=5) as r:
             data = json.loads(r.read(400_000).decode("utf-8", "replace"))
-    except (OSError, ValueError):
+    except TimeoutError:
+        return "no reply"
+    except (OSError, ValueError) as e:
+        if isinstance(getattr(e, "reason", None), TimeoutError):
+            return "no reply"
         return None
     return data if isinstance(data, dict) else None
 
@@ -224,6 +231,8 @@ def check_laptop(since="24h", folder="", runner=subprocess.run, ar=False, status
         # Rya has no log check yet (22 Dec: no `check` sub-command in dir3/cli.py). Its running
         # dashboard can still say which shields are on and what alerts are open.
         got = status()
+        if got == "no reply":
+            return {"text": NO_REPLY_AR if ar else NO_REPLY, "preview": "Rya not answering"}
         if got:
             return {"text": format_status(got, ar), "preview": "Rya status"}
         return {"text": (NO_CHECK_AR if ar else NO_CHECK) + ("" if ar else " " + NOT_RUNNING),

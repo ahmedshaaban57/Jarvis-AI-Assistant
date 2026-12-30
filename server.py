@@ -46,7 +46,7 @@ import webbrowser
 import jarvis as E   # the engine: models, files, commands
 from core import security_lookup, personal_learning, fixmemory, manuals, accounts, knowledge, lectures, online, outside_text, outside_written, papers, project, rya, teach, teacher
 from core import agent, coder, context, diagnose, fixer, guard, lab, llm, quiz, recall, schedule, tts, watcher, web, winshell, wintask
-from core import quickfacts, weather
+from core import datecalc, gpucheck, quickfacts, weather
 from core.history import History
 from core.knowledge import Knowledge
 from core.mcp import Manager as MCPManager
@@ -67,7 +67,11 @@ from core import labenv
 from core.voice_in import STT, WakeWord
 
 VERSION = releases.VERSION
-PORTS = DEFAULT_PORTS = range(8765, 8776)
+# 8780, not 8765: Rya's dashboard holds 8765 and the Network Incident Recorder 8766 on Ahmed's laptop (23 Dec),
+# so Jarvis kept landing on a different port and the editor link and phone rule broke. The first port it gets
+# is saved in config.json, so it stays the same after a restart.
+DEFAULT_PORT = 8780
+PORTS = DEFAULT_PORTS = range(8780, 8791)
 TOKEN = secrets.token_urlsafe(32)
 UI_FILE = os.path.join(E.HERE, "ui", "index.html")
 PLUGIN_DIR = os.path.join(E.HERE, "plugins")
@@ -179,7 +183,8 @@ class State:
         self.proc = None
         self.port = None
         self.cancel = False
-        self.warm = "idle"          # idle / loading / ready / failed: the model in the graphics card
+        self.warm = "idle"          # idle / checking / no_room / loading / ready / failed: the model in the graphics card
+        self.gpu_check = None       # what the room check found when warm is no_room
         self.loaded_model = ""      # which model is currently warm in the GPU (best-effort; Ollama evicts to swap)
         self.approvals = {}
         self.edits = {}
@@ -439,10 +444,21 @@ def explain_ollama_error(msg):
     return msg
 
 
-def warm_up():
+def warm_up(force=False):
     """Loads the model into the graphics card while Jarvis starts, with the exact settings Jarvis
-    uses, so the first question doesn't wait about 15 seconds for the model to load."""
+    uses, so the first question doesn't wait about 15 seconds for the model to load. First it checks
+    there's room (core/gpucheck.py): if not, it shows what holds the card and waits for Retry or Load
+    anyway, and closes nothing itself."""
     import urllib.request
+    if not force:
+        S.warm = "checking"
+        room = gpucheck.check(E.OLLAMA, E.MODEL)
+        if not room["ok"]:
+            S.gpu_check = dict(room, message=gpucheck.describe(room, E.MODEL))
+            S.warm = "no_room"
+            log(f"WARM   not loaded, no room: {S.gpu_check['message']}")
+            return
+    S.gpu_check = None
     S.warm = "loading"
     # Warm the main model: most questions go to it, and on an 8 GB card the main and the fast model don't
     # fit together, so warming the fast one meant a reload ("Waking up shosho") on the first real question.
@@ -711,7 +727,7 @@ _NOT_A_QUESTION = {"Personal learning request"}
 
 
 def quick_answer(text):
-    """Answers that need no model: what he asked last, the weather (Open-Meteo), and a short fact he
+    """Answers that need no model: what he asked last, weekday sums, the weather (Open-Meteo), and a short fact he
     asked before (quick facts). Returns "" to let the model answer."""
     if LAST_QUESTION.search(text or ""):
         earlier = [m.get("content") or "" for m in S.history if m.get("role") == "user"
@@ -721,6 +737,9 @@ def quick_answer(text):
         if not earlier:
             return "ده أول سؤال تسأله في المحادثة دي." if ar else "This is the first thing you've asked in this chat."
         return ("انت سألت: " if ar else "You asked: ") + f"\u201c{earlier[-1].strip()}\u201d"
+    worked = datecalc.answer(text)                   # pretend-weekday sums, worked out exactly (8 Dec ask)
+    if worked:
+        return worked
     if weather.requested(text):
         try:
             return weather.answer(text, S.cfg.get("home_city") or "Cairo")
@@ -1829,6 +1848,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             "/api/chat": self.api_chat,
             "/api/approve": self.api_approve,
             "/api/stop": self.api_stop,
+            "/api/warm": self.api_warm,
             "/api/run": self.api_run,
             "/api/run/stop": self.api_stop,
             "/api/inspect": self.api_inspect,
@@ -2895,6 +2915,14 @@ class Handler(http.server.BaseHTTPRequestHandler):
         slot["event"].set()
         self._json({"ok": True})
 
+    def api_warm(self, body):
+        """Retry or Load anyway, after the start-up room check said the card was full."""
+        if S.warm in ("loading", "checking"):
+            return self._json({"ok": True, "warm": S.warm})
+        force = bool(body.get("force"))
+        S.warm = "loading" if force else "checking"
+        threading.Thread(target=warm_up, args=(force,), daemon=True).start()
+        return self._json({"ok": True, "warm": S.warm})
     def api_stop(self, body):
         key = body.get("client")
         turns = [S.turns[key]] if key in S.turns else ([] if key else list(S.turns.values()))
@@ -3369,7 +3397,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         ts = tailscale_ip() if S.cfg.get("remote") else ""
         return self._json({"url": f"http://127.0.0.1:{S.port}/v1", "key": S.cfg["ide_key"], "model": "jarvis",
                            "tailscale_url": f"http://{ts}:{S.port}/v1" if ts else "",
-                           "fixed_port": S.port == S.cfg.get("port", 8765)})
+                           "port": S.port, "fixed_port": S.port == S.cfg.get("port", DEFAULT_PORT)})
 
     def _remote_info(self):
         return {"remote": bool(S.cfg.get("remote")), "has_pass": bool(S.cfg.get("remote_pass_hash")),
@@ -3964,6 +3992,7 @@ def status():
         "lab": eng["name"] if eng else None,
         "session": S.session,
         "warm": S.warm,
+        "gpu_check": S.gpu_check,
         "loaded_model": S.loaded_model,
         "learned": S.recall.count() if S.recall else 0,
         "quiz_due": S.quiz.stats()["due"],
@@ -4299,7 +4328,7 @@ def main():
         S.stt.load_in_background()          # so the first mic press doesn't wait for the model
     httpd = None
     bind = "0.0.0.0" if S.cfg.get("remote") else "127.0.0.1"   # remote on: listen on the network too
-    fixed = S.cfg.get("port") if isinstance(S.cfg.get("port"), int) and 1024 < S.cfg.get("port") < 65536 else 8765
+    fixed = S.cfg.get("port") if isinstance(S.cfg.get("port"), int) and 1024 < S.cfg.get("port") < 65536 else DEFAULT_PORT
     order = [fixed] + [p for p in PORTS if p != fixed] if PORTS is DEFAULT_PORTS else list(PORTS)
     for port in order:                              # the fixed port first, so editors can rely on it
         if port_busy(port):
@@ -4311,8 +4340,10 @@ def main():
         except OSError:
             continue
     if httpd is None:
-        print("[!] No free port between 8765 and 8775. Close other copies of Jarvis.")
+        print(f"[!] No free port between {PORTS[0]} and {PORTS[-1]}. Close other copies of Jarvis.")
         sys.exit(1)
+    if "port" not in S.cfg and PORTS is DEFAULT_PORTS:
+        save_config(port=S.port)                    # keep this port from now on (editor link, phone rule)
     httpd.daemon_threads = True
 
     def restart_after_apply(proposal):
