@@ -53,6 +53,7 @@ Real screenshots from 29 December 2026 (personal folder paths are blurred).
 - [How to use Jarvis, from zero (English)](how-to-use/GUIDE-EN.md), also as [Word](how-to-use/GUIDE-EN.docx)
 - [إزاي تستخدم جارفيس من الصفر (عربي مصري)](how-to-use/GUIDE-AR.md)، وكمان [Word](how-to-use/GUIDE-AR.docx)
 - [جارفيس اتعمل إزاي: كتاب مذاكرة بـ 55 سؤال](how-we-make/STUDY-BOOK-AR.md)، وكمان [Word](how-we-make/STUDY-BOOK-AR.docx)
+- [تبني جارفيس من الصفر خطوة بخطوة، مع شرح الكود](how-we-make/BUILD-FROM-ZERO-AR.md)، وكمان [Word](how-we-make/BUILD-FROM-ZERO-AR.docx)
 - [How Jarvis compares with other assistants](COMPETITORS.md)
 
 ## Models

@@ -1,4 +1,4 @@
-"""Arabic and Egyptian-Arabic keywords for the skill picker (written by the Sonnet member, task 13).
+"""Arabic and Egyptian-Arabic keywords for the skill picker (task 13).
 Letters only, normalised alef/hamza, ta marbuta, alef maqsura; prefixes like al-, wa-, bi- are stripped."""
 from functools import lru_cache
 import json

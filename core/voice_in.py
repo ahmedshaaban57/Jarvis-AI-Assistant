@@ -54,10 +54,16 @@ FILLERS = {"what", "what?", "you", "thank you", "thank you.", "thanks for watchi
 SIZES = {"small": 480, "base": 145, "medium": 1500, "turbo": 1600, "large-v3-turbo": 1600}
 
 
+PLAIN_SIZES = {"tiny", "tiny.en", "base", "base.en", "small", "small.en", "medium", "medium.en",
+               "large-v1", "large-v2", "large-v3"}
+
+
 def repo_folder(size):
     """Where huggingface keeps a model: models--<owner>--<name>."""
     known = {"turbo": "mobiuslabsgmbh/faster-whisper-large-v3-turbo",
-             "large-v3-turbo": "mobiuslabsgmbh/faster-whisper-large-v3-turbo"}
+             "large-v3-turbo": "mobiuslabsgmbh/faster-whisper-large-v3-turbo", "large": "Systran/faster-whisper-large-v3"}
+    if size in known or size in PLAIN_SIZES:     # no need to load faster-whisper (about 1 s) just for a name
+        return "models--" + known.get(size, f"Systran/faster-whisper-{size}").replace("/", "--")
     try:
         from faster_whisper.utils import _MODELS
         repo = _MODELS.get(size) or known.get(size, size)
@@ -118,11 +124,12 @@ class STT:
 
     @staticmethod
     def installed():
+        # Checked without importing them: loading faster-whisper takes about a second, and the status page
+        # asks this often. It is imported for real when the model loads.
+        from importlib.util import find_spec
         try:
-            import faster_whisper  # noqa: F401
-            import numpy  # noqa: F401
-            return True
-        except ImportError:
+            return all(find_spec(name) is not None for name in ("faster_whisper", "numpy"))
+        except (ImportError, ValueError):      # ValueError: a module blocked as None in sys.modules
             return False
 
     def downloaded(self, size=None):
