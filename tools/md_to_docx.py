@@ -39,7 +39,7 @@ def set_rtl(paragraph, rtl):
     bidi.set(qn("w:val"), "1" if rtl else "0")
     ppr.insert_element_before(bidi, *AFTER_BIDI)
     if rtl:
-        paragraph.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+        paragraph.alignment = WD_ALIGN_PARAGRAPH.LEFT   # in a right-to-left paragraph Word reads LEFT as the start: the right edge
 
 
 def add_run(paragraph, text, bold=False, code=False, rtl=False):
@@ -150,7 +150,7 @@ def convert(src, dest, rtl):
             if rtl:   # Word's bullet list puts the dot on the left even in a right-to-left paragraph
                 p = doc.add_paragraph()
                 set_rtl(p, rtl)
-                p.paragraph_format.right_indent = Inches(0.25)
+                p.paragraph_format.left_indent = Inches(0.25)
                 inline(p, "\u2022 " + m.group(1), rtl)
             else:
                 p = doc.add_paragraph(style="List Bullet")
@@ -159,8 +159,7 @@ def convert(src, dest, rtl):
         elif m := re.match(r"(\d+)\.\s+(.*)", s):
             p = doc.add_paragraph()
             set_rtl(p, rtl)
-            p.paragraph_format.left_indent = Inches(0.25) if not rtl else None
-            p.paragraph_format.right_indent = Inches(0.25) if rtl else None
+            p.paragraph_format.left_indent = Inches(0.25)
             inline(p, f"{m.group(1)}. {m.group(2)}", rtl)
         elif s:
             p = doc.add_paragraph()

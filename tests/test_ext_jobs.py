@@ -32,6 +32,14 @@ class ExtJobList(unittest.TestCase):
         self.assertEqual(scores["20-ext"][:2], [0, 1])
         self.assertEqual(scores["total"][:2], [2, 3])
 
+    def test_ext_only_run_after_a_core_run_is_recorded(self):
+        root = Path(tempfile.mkdtemp())
+        scoreboard.record(root, "test", [dict(id=2, category="files", status="PASS", seconds=1)])
+        ext = [dict(id=72, category="ext bash", status="PASS", seconds=1)]
+        scoreboard.record(root, "test", ext)          # no Arabic job in this set
+        scores = scoreboard.record(root, "test", ext)  # and none in the run before it
+        self.assertEqual(scores["20-ext"][:2], [1, 1])
+
 
 class ShellJobs(unittest.TestCase):
     def test_72_find(self):

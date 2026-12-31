@@ -583,7 +583,7 @@ def record(root, model, results):
         passed = sum(r["status"] == "PASS" for r in selected)
         scores[key] = [passed, len(selected), sum(r["seconds"] for r in selected)]
         old = previous.get(key)
-        delta = f"{100*(passed/len(selected)-old[0]/old[1]):+.1f} pp" if old else "baseline"
+        delta = f"{100*(passed/len(selected)-old[0]/old[1]):+.1f} pp" if old and old[1] and selected else "baseline"
         print(key, f"{passed}/{len(selected)}", delta, scores[key][2], "seconds")
     for key, ids in (("71-core", range(1, 72)), ("20-ext", EXT)):
         selected = [r for r in results if r["id"] in ids]

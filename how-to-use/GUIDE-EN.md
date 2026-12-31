@@ -143,6 +143,9 @@ own devices. It is off by default.
   test projects end to end, after a failed first run on each. Bigger projects are untested.
 - OneNote: type `/onenote` to list, find, read or save your notebooks (read only). The OneNote desktop app
   must be installed and your notebooks open in it.
+- PDF, Word and PowerPoint files don't need OneNote or Adobe: add their folder under Knowledge and Jarvis
+  reads them directly.
+- To train the model itself, see `how-we-make/TRAINING-AR.md` (Arabic).
 - "Check my laptop with Rya" needs Rya's dashboard to answer. When it does not, Jarvis tells you so.
 - Talking needs the extra voice download; speaking speed depends on your laptop.
 

@@ -8,8 +8,8 @@ Branch: claude/finish (on top of claude/weekday-gpu-check). Nothing merges witho
 | 1 | Current state, checked by running things | done. Live sandbox test with real shosho found the weekday calculator was never called (answered "Tuesday"); fixed |
 | 2 | Competitors | done: COMPETITORS.md (ran Hermes and OpenClaw on 12 Dec; the rest read from sources) |
 | 3 | Missing features that matter | done: /sysinfo and /ports give exact readings with rule-based verdicts; Rya "open but not answering" told apart from "not running" |
-| 4 | Dependency updates | waiting for Ahmed: pypdf 7.1.1 -> 7.4.2 (HIGH advisory GHSA-vxwm-8m4v-3m2w) and filelock 4.2.12 -> 4.7.0, under 1 MB. pillow 13.0.0 advisory (ImageMath) has no fix yet; Jarvis doesn't use ImageMath |
-| 5 | Tests | done: 955 unit (0 failed, 4 skipped: 3 need voice engines, 1 is Linux-only), 244/244 end-to-end, fuzz + hostile input, mutation check 45/54, live screens. Not done: clean install from zero (needs about 90 MB download in an isolated folder) |
+| 4 | Dependency updates | done 30 Dec: pypdf 7.1.1 -> 7.4.2 (HIGH advisory GHSA-vxwm-8m4v-3m2w) and filelock 4.2.12 -> 4.7.0. pillow 13.0.0 advisory (ImageMath) has no fix yet; Jarvis doesn't use ImageMath |
+| 5 | Tests | done: 955 unit (0 failed, 4 skipped: 3 need voice engines, 1 is Linux-only), 244/244 end-to-end, fuzz + hostile input, mutation check 45/54, live screens. Clean install from zero passed on 30 Dec |
 | 6 | Interface | done: Arabic replies read right to left, message-box hint fits |
 | 7 | Documents | done: how-to-use/GUIDE-EN, GUIDE-AR (+ .docx), how-we-make/STUDY-BOOK-AR (55 Q&A, + .docx), README screenshots and limits. Word files pass the schema check and were exported page by page through Word |
 | 8 | Final check | gitleaks clean on branch history; no personal strings in changed files; Jarvis listens on 127.0.0.1 only |
@@ -21,10 +21,7 @@ Night of 30 Dec (Ahmed: "do all while i am sleeping tonight"): clean install fro
 - GitHub Actions on the private repo still don't start: "recent account payments have failed or your spending limit needs to be increased".
 - Programs reachable from other devices on the laptop (none of them Jarvis): Windows file sharing/RPC, VMware (902, 912), Steam (27036), ASUS GlideX (many ports), Spotify (49691), Armoury Crate (12177), Tailscale.
 
-## Questions for Ahmed (one list)
-1. Merge the pull request (claude/finish, which includes claude/weekday-gpu-check) and update the daily copy.
-2. After that, update the public repo.
-3. After the merge, run allow-phone.bat as administrator (moves the phone rule to port 8780, Tailscale only).
-4. Update pypdf and filelock in the daily Python folder (under 1 MB).
-5. Optional: clean-install test from the README in an isolated folder (about 90 MB download).
-6. Optional: fix GitHub billing so the automatic checks run again, or make the checks run only on the public repo.
+## Still open (31 Dec)
+Items 1-5 of the old question list are done: PRs merged, daily copy and public repo updated, libraries updated, clean install tested; the allow-phone.bat steps were sent to Ahmed. Ahmed doesn't need the GitHub automatic check, so billing is dropped.
+1. Kaggle round 2: Ahmed signs in once, then start_round2.ps1 runs it (how-we-make/TRAINING-AR.md).
+2. A real microphone test by Ahmed.

@@ -16,7 +16,7 @@ Every feature these tools power is **off by default** in Settings > Optional fea
 | Piper voices for French, German, Spanish, Russian | Read Teacher Mode language lessons aloud | Pick a voice on https://huggingface.co/rhasspy/piper-voices and save the `.onnx` and `.onnx.json` into `voices\` | about 60 MB each (the three medium voices already in voices\ are 60.3 MB each) |
 | GitHub CLI (gh) | GitHub screen | Already installed (gh 2.106.0, signed in). For a new laptop: `winget install --id GitHub.cli`, then `gh auth login` | recent Windows installers are about 14-18 MB |
 | Gemma 4 E4B | Optional model per job | Already installed (`gemma4:e4b`, 6.6 GB in `ollama list`). For a new laptop: `ollama pull gemma4:e4b` | **6.6 GB on this laptop**; ollama.com lists 9.6 GB for its default gemma4 build |
-| garak | Model safety scan | Already installed in `C:\AI\garak-venv` (garak 0.18.0). See [GARAK_SETUP.md](GARAK_SETUP.md) | already done |
+| garak | Model safety scan | Ran on 30 Dec (1,295 of 1,295 prompts resisted), then removed to free space. To run it again: [GARAK_SETUP.md](GARAK_SETUP.md) | about 1.6 GB |
 
 ## Already installed and wired in (checked on this laptop)
 
